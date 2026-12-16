@@ -1,0 +1,26 @@
+# Working on Swarm on the Wire
+
+This repository contains a Go experiment on communication between cooperating workers. The research question is open. A reliable queue that replaces stale updates may explain a benefit initially attributed to UDP.
+
+## Where changes belong
+
+- Keep [README.md](README.md) focused on what a visitor can run today and how to interpret the output.
+- Keep hypotheses, experimental design, limitations, and future work in [the research plan](docs/research-plan.md). Label proposed experiments separately from implemented behavior.
+- Keep instructions for coding agents here. The personal site lives in a separate repository at `~/Projects/brunchybit_dot_com`. The planned playground and blog announcement are separate deliverables.
+
+## Development workflow
+
+1. Verify assumptions against the code. Start with `main.go` for flags, run order, and JSON output, `search.go` for workload generation, scheduling, and metrics, and `wire.go` for network behavior.
+2. Use test-driven development for behavior changes. Add a focused failing test, confirm the failure, implement the change, then refactor. Existing coverage lives in `search_test.go`.
+3. Format changed Go files with `gofmt -w`. Run `go vet ./...` and `go test -race ./...` after Go changes. For CLI or output changes, run the README example and verify its row count, mode coverage, and answers.
+4. Update the relevant documentation alongside changes to flags, metrics, or experimental conditions. Report what you ran and any checks you could not complete.
+
+If Python tooling is introduced, add packages with `uv add` instead of editing dependencies in `pyproject.toml` directly. For FastAPI work with uv, audit client choices and call sites for blocking I/O and missing awaits.
+
+## Experiment integrity
+
+- Check results against the exhaustive oracle. Exercise inputs with and without zero, valid lower bounds, obsolete or duplicate updates, and total observation loss.
+- Keep final results reliable when testing lossy observations. Workers may use their local best and received updates for pruning. Reserve the coordinator’s global snapshot for measurement.
+- Compare policies on matched inputs. Keep the send schedule, workload, and encoding fixed when isolating a queue change. Document intentional differences and update tests for any change to counter definitions.
+- Distinguish simulated drops from network loss and unread messages. Scheduling affects delivery even with a fixed seed. Avoid timing assertions that depend on one policy winning.
+- Support performance claims with recorded commands, revisions, settings, raw observations, and repeated trials. State which measurements came from loopback, separate processes, or separate hosts. Include negative results.

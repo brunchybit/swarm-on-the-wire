@@ -1,0 +1,178 @@
+package main
+
+import (
+	"math"
+	"math/rand"
+	"slices"
+	"time"
+)
+
+type block struct {
+	Bound  int
+	Values [64]int
+}
+
+func workload(seed int64, n int, zero bool) [][]block {
+	rng := rand.New(rand.NewSource(seed))
+	jobs := make([][]block, n)
+	for i := range jobs {
+		jobs[i] = make([]block, 48)
+		for j := range jobs[i] {
+			b := &jobs[i][j]
+			b.Bound = rng.Intn(1000)
+			// A descending frontier gives the coordinator a burst of improvements.
+			if i == 0 {
+				b.Bound = 1000 - 20*j
+			}
+			for k := range b.Values {
+				if i == 0 {
+					b.Values[k] = b.Bound + 1 + rng.Intn(15)
+				} else {
+					b.Values[k] = b.Bound + 350 + rng.Intn(1000)
+				}
+			}
+		}
+	}
+	if zero {
+		b := &jobs[0][36]
+		b.Bound = 0
+		b.Values[0] = 0
+	}
+	return jobs
+}
+func oracle(jobs [][]block) int {
+	best := math.MaxInt
+	for _, job := range jobs {
+		for _, b := range job {
+			best = min(best, slices.Min(b.Values[:]))
+		}
+	}
+	return best
+}
+
+type Result struct {
+	Mode                                                                   string
+	Seed                                                                   int64
+	Answer, Generated, Replaced, Sent, Dropped, Received, Applied, Pending int
+	Scanned, Wasted, Decisions, LagSum, AgeSamples                         int
+	AgeSumNS, ElapsedNS                                                    int64
+}
+type worker struct {
+	blocks []block
+	local  int
+	known  Update
+	stats  Result
+}
+
+func (w *worker) step(in chan Update, global Update, start time.Time) {
+	s := &w.stats
+	for len(in) > 0 {
+		s.Received++
+		if w.known.accept(<-in) {
+			s.Applied++
+		}
+	}
+	for len(w.blocks) > 0 {
+		b := w.blocks[0]
+		w.blocks = w.blocks[1:]
+		s.Decisions++
+		s.LagSum += global.Version - w.known.Version
+		if w.known.Version > 0 {
+			s.AgeSamples++
+			s.AgeSumNS += time.Since(start).Nanoseconds() - w.known.CreatedNS
+		}
+		if b.Bound >= min(w.local, w.known.Best) {
+			continue
+		}
+		s.Scanned += len(b.Values)
+		if b.Bound >= global.Best {
+			s.Wasted += len(b.Values)
+		}
+		w.local = min(w.local, slices.Min(b.Values[:]))
+		break
+	}
+}
+
+// Each round starts from one global snapshot. Only the instrumentation
+// sees the snapshot. Pruning uses local and actually received values.
+func run(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64) Result {
+	r := Result{Mode: mode, Seed: seed, Answer: math.MaxInt}
+	link := connect(len(jobs), len(jobs[0])+1, mode == "udp")
+	defer link.close()
+	rng := rand.New(rand.NewSource(seed))
+	global := Update{Task: seed, Best: math.MaxInt}
+	workers := make([]worker, len(jobs))
+	steps := make([]chan Update, len(jobs))
+	done := make(chan int, len(jobs))
+	var start time.Time
+	for i, job := range jobs {
+		workers[i] = worker{blocks: job, known: global, local: math.MaxInt}
+		steps[i] = make(chan Update)
+		defer close(steps[i])
+		go func() {
+			for snapshot := range steps[i] {
+				workers[i].step(link.inbox[i], snapshot, start)
+				done <- i
+			}
+		}()
+	}
+	var queue []Update
+	start = time.Now()
+	for round := 0; ; round++ {
+		active := 0
+		for i := range workers {
+			if len(workers[i].blocks) > 0 {
+				steps[i] <- global
+				active++
+			}
+		}
+		if active == 0 {
+			break
+		}
+		remaining := false
+		for range active {
+			i := <-done
+			remaining = remaining || len(workers[i].blocks) > 0
+			r.Answer = min(r.Answer, workers[i].local)
+		}
+		if !remaining || r.Answer == 0 {
+			break
+		}
+		if r.Answer < global.Best {
+			global = Update{seed, global.Version + 1, r.Answer, time.Since(start).Nanoseconds()}
+			r.Generated += len(jobs)
+			if mode != "fifo" && len(queue) > 0 {
+				r.Replaced += len(jobs)
+				queue = nil
+			}
+			queue = append(queue, global)
+		}
+		// One broadcast opportunity per three rounds models a constrained sender.
+		if round%3 == 0 && len(queue) > 0 {
+			for i := range workers {
+				r.Sent++
+				if mode == "udp" && rng.Float64() < loss {
+					r.Dropped++
+					continue
+				}
+				link.send(i, queue[0])
+			}
+			queue = queue[1:]
+		}
+		time.Sleep(delay)
+	}
+	r.ElapsedNS = time.Since(start).Nanoseconds()
+	r.Pending = len(queue) * len(jobs)
+	for _, w := range workers {
+		s := w.stats
+		r.Received += s.Received
+		r.Applied += s.Applied
+		r.Scanned += s.Scanned
+		r.Wasted += s.Wasted
+		r.Decisions += s.Decisions
+		r.LagSum += s.LagSum
+		r.AgeSumNS += s.AgeSumNS
+		r.AgeSamples += s.AgeSamples
+	}
+	return r
+}

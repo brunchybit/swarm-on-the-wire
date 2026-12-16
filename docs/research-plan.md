@@ -1,0 +1,97 @@
+# Swarm on the Wire research plan
+
+Imagine an agent reporting its confidence in a hypothesis every 50 milliseconds.
+
+| Time | Confidence | What a peer receives |
+| ---: | ---: | --- |
+| 0 ms | 42% | 42% |
+| 50 ms | 57% | Update lost |
+| 100 ms | 71% | 71% |
+| 150 ms | 83% | 83% |
+
+Once the peer has seen 71%, what would it gain from recovering the missing 57%? If it needs the latest estimate, the old value can wait forever. If it uses the trajectory to detect instability, that missing sample might change its decision.
+
+## Hypothesis
+
+When updates supersede one another and a network is busy or lossy, a swarm that sends replaceable observations on a best-effort channel while reliably delivering commitments will finish more correct tasks per minute than a swarm that reliably delivers every update.
+
+The effect may disappear when inference dominates the time between decisions. It may reverse when a lost observation causes duplicate work or hides a discovery. We want to find those boundaries.
+
+## Search design
+
+Start with a deterministic distributed search. Give workers disjoint ranges of a seeded list of integers. Their job is to find the minimum of a list of nonnegative values. Include cases with a zero, where a worker can prove the answer early, and cases without one, where workers must scan or safely rule out every block.
+
+To make intermediate updates useful, divide each range into blocks with known lower bounds. A worker can skip a block if its lower bound is at least as high as the best verified value it knows. A stale value can lead to wasted scans. An invalid bound could invalidate the answer, so test the bounds and check every result against an exhaustive scan.
+
+Workers report improved candidates to a coordinator, which distributes the best known value. Keep assignments, final local minima, completion acknowledgments, and cancellation reliable in every run. Compare three ways of distributing intermediate best values.
+
+| Condition | What happens to pending updates | What it tests |
+| --- | --- | --- |
+| Reliable baseline | Queue every improvement on a persistent HTTP/2 stream | What does waiting behind older updates cost? |
+| Reliable, latest only | Replace unsent updates with the newest value on the same stream | How much can queue management alone save? |
+| Hybrid | Send the latest value over UDP at the same send opportunities | Does best-effort delivery add anything? |
+
+Include a sequence number and task ID in each update. Ignore obsolete or duplicate observations. A worker must report its own best candidate reliably before completing, even if the coordinator has broadcast that candidate over UDP.
+
+**Planned primary outcome** — Correct searches completed per wall-clock minute at fixed concurrency. Report wrong answers, timeouts, and unfinished work separately. A faster run that compromises correctness fails the test.
+
+**Mechanism** — At each decision, record the age of the worker’s latest update, how many coordinator versions it trails, and how many values it scans that the current global best would have ruled out. Count messages generated, replaced, sent, received, and applied separately.
+
+If the two latest-only conditions perform equally well and both beat the baseline, queue management may explain the gain. If UDP improves delivery latency but leaves useful throughput unchanged, report that too.
+
+## Current pilot
+
+See the [quick start](../README.md#run-the-pilot) for commands.
+
+Each worker goroutine gets 48 blocks of 64 integers. One range has descending bounds to generate bursts of improvements. Workers skip eligible blocks and scan at most one block per round. The coordinator collects local minima over Go channels and offers one broadcast every three rounds, starting after round one. This deliberately creates queue pressure. The delay flag sets the pause between rounds.
+
+- `fifo` and `latest` use persistent HTTP/2 streams over TLS. `udp` uses plaintext datagrams and the latest-only queue. All three carry newline-delimited JSON.
+- `Generated = Replaced + Sent + Pending` counts individual recipient updates. Sent includes attempts discarded by the UDP loss setting. Received counts messages read by workers before they finish. Unread messages can remain even on reliable streams.
+- `Wasted` counts scanned values that the coordinator’s best at round start would have ruled out. Divide LagSum by Decisions for mean version lag and AgeSumNS by AgeSamples for mean age after the first update, when samples exist.
+- `ElapsedNS` measures search time, excluding setup, teardown, and exhaustive verification. Pending updates expire at completion. The pilot does not measure sustained throughput.
+
+These runs share a process, scheduler, garbage collector, and host. The seed fixes inputs and simulated drops for a given send sequence. OS scheduling still affects delivery. Compare the two HTTP/2 policies first to assess queue management. Differences between HTTP/2 and UDP also include encryption and buffering.
+
+## What are we actually comparing?
+
+HTTP and UDP sit at different layers. [HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html) already runs over QUIC, which uses UDP. The first experiment compares complete designs. A follow-up can compare reliable streams with [QUIC datagrams](https://www.rfc-editor.org/rfc/rfc9221.html) on the same connection to isolate delivery behavior more closely.
+
+| Variable | Alternatives to explore |
+| --- | --- |
+| Transport | TCP, UDP, QUIC |
+| Application messaging | Persistent HTTP/1.1, HTTP/2, WebSockets, gRPC, custom messages |
+| Encoding | JSON, MessagePack, Protobuf |
+| Communication pattern | Request and response, streaming, publish and subscribe, gossip |
+| Topology | Coordinator, full mesh, hierarchy, sparse peer connections |
+| Delivery | Reliable, best effort, or a policy chosen by message type |
+
+A full mesh of 100 agents sending each peer one update produces 9,900 directed messages per round. At 1,000 agents that becomes 999,000. Changing who talks to whom could matter more than changing the transport.
+
+## Experimental roadmap
+
+The current runner supports 1 to 64 workers. Larger populations and the benchmark suite below are planned. A useful additional control would disable intermediate broadcasts entirely to measure how much coordination saves.
+
+1. **Measure messaging overhead.** Replay fixed payloads without inference. Measure sustained throughput, median and p95/p99/p99.9 latency, CPU, memory, bytes on the wire, and loss. Measure connection setup separately from steady state.
+2. **Run the distributed search.** Start with a single-worker reference and scale through 5, 10, 25, 50, 100, 500, and 1,000 workers. Simulate decision delays of 0, 1, 10, 100, 500, and 2,000 ms. Locate where communication starts to affect useful throughput.
+3. **Degrade the network.** Vary loss, jitter, reordering, and bandwidth independently before combining them. Test partitions, slow peers, and worker failures. Track recovery time and duplicated work.
+4. **Introduce language models.** Use tasks with checkable outcomes, such as fixing a failing test or solving a constraint problem. Hold model settings, prompts, tools, and budgets fixed across conditions. Measure solution quality, time to solution, token use, and cost per success.
+
+Later experiments can ask whether gossip changes convergence, whether structured updates reduce token use, and whether sparse networks preserve useful disagreement longer than a full mesh.
+
+## How we’ll make runs comparable
+
+- Pair runs by input seed. Randomize condition order, warm up connections, repeat trials, and publish uncertainty intervals for paired differences.
+- Fix the workload, topology, encoding, payload size, offered update rate, and resource budget for each comparison. Record any differences the protocol requires.
+- Separate loopback from multi-host measurements. Use a monotonic clock for local durations and document clock synchronization error for cross-host timestamps.
+- Run raw UDP trials on an isolated network with bounded send rates. Account for security and congestion control when interpreting results. See the [UDP usage guidelines](https://www.rfc-editor.org/rfc/rfc8085.html).
+- Publish the commit, configuration, seeds, machine details, raw observations, and analysis behind each chart. Include failed runs and negative results.
+
+## From the lab to the browser
+
+The goal is for a reader to see a claim on [brunchybit.com](https://brunchybit.com), change one assumption, and reproduce the comparison locally.
+
+**Open-source repository.** Release the runner, tests, example configurations, and analysis under an open-source license. Choose the license before publication. Each published experiment should have a documented command that reproduces its figures from saved data and another that reruns the workload.
+
+**Hosted playground.** Let visitors change swarm size, reasoning delay, delivery policy, and packet loss under the same seed. Show useful throughput and wasted work alongside a timeline of messages. Label simulations, recorded runs, and live measurements distinctly. Keep live transport experiments in bounded, isolated workers behind the web interface. Hosting and deployment details remain open.
+
+**Blog.** Announce the project with *What Happens When AI Agents Stop Talking Over HTTP?* Link each chart to its configuration, data, and playground scenario. Follow up with the conditions where fresh information helps, where reliability wins, and where inference hides the difference.

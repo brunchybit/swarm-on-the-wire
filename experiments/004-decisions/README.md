@@ -65,3 +65,5 @@ make -C experiments rerun STUDY=004-decisions
 ```
 
 The archive check recomputes the report using [the decision audit](../../internal/decisions/trace.go) and [paired analysis](report.go). The rerun collects new traces in a separate directory. Check the measured miss rates before comparing the intervals.
+
+The [fresh checkout](replication/README.md) repeated the same design on the same host. Its estimate was 389.3 values per search. Both runs satisfied the decision rule. Treat these as repeated measurements of the same 20 inputs.

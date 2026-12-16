@@ -34,7 +34,7 @@ Workers report improved candidates to a coordinator, which distributes the best 
 | No broadcasts | Workers use only local minima to skip blocks | How much scanning does sharing discoveries save? |
 | Reliable baseline | Queue every improvement on a persistent HTTP/2 stream | What does waiting behind older updates cost? |
 | Reliable, latest only | Replace unsent updates with the newest value on the same stream | How much can queue management alone save? |
-| Hybrid | Send the latest value over UDP at the same send opportunities | Does best-effort delivery add anything? |
+| Hybrid | Send the latest value over UDP at the same send opportunities | How does this combination of UDP and simulated loss compare with HTTP/2? |
 
 Include a sequence number and task ID in each update. Ignore obsolete or duplicate observations. A worker must report its own best candidate reliably before completing, even if the coordinator has broadcast that candidate over UDP.
 
@@ -46,7 +46,7 @@ If the two latest-only conditions perform equally well and both beat the baselin
 
 ## Current pilot
 
-See the [experiment instructions](../README.md#run-experiment-001) for commands.
+See the [experiment instructions](../README.md#check-a-result-or-run-it-yourself) for commands.
 
 Each worker goroutine gets 48 blocks of 64 integers. One range has descending bounds to generate bursts of improvements. Workers skip eligible blocks and scan at most one block per round. The coordinator collects local minima over Go channels and offers one broadcast every three rounds, starting after round one. This deliberately creates queue pressure. The delay flag sets the pause between rounds.
 
@@ -76,7 +76,7 @@ A full mesh of 100 agents sending each peer one update produces 9,900 directed m
 
 ## Experimental roadmap
 
-The current runner supports 1 to 64 workers. Larger populations and the benchmark suite below are planned.
+The pilot runner accepts 1 to 64 workers. The four published studies use four workers each. Larger populations and the benchmark suite below are planned.
 
 1. **Measure messaging overhead.** Replay fixed payloads without inference. Measure sustained throughput, median and p95/p99/p99.9 latency, CPU, memory, bytes on the wire, and loss. Measure connection setup separately from steady state.
 2. **Run the distributed search.** Start with a single-worker reference and scale through 5, 10, 25, 50, 100, 500, and 1,000 workers. Simulate decision delays of 0, 1, 10, 100, 500, and 2,000 ms. Locate where communication starts to affect useful throughput.

@@ -1,0 +1,83 @@
+# Working with experiments
+
+Each study has a question, a protocol, raw observations and a report you can rebuild. Start with the evidence to inspect a claim. Run the experiment again to see how it behaves on your machine.
+
+| Study | Status | Original data | Same-host repetitions |
+| --- | --- | --- | --- |
+| [001 · What does sharing a discovery save?](001-broadcasts/README.md) | Exploratory, retrospective | [480 searches](001-broadcasts/evidence.md) | [First](001-broadcasts/replication/evidence.md) · [Second](001-broadcasts/replication-2/evidence.md) |
+
+**What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
+
+## Choose a task
+
+Run these commands from the repository root. The shortcuts use [Make](Makefile) and the Go standard library.
+
+| I want to… | Command | Output |
+| --- | --- | --- |
+| See the recorded results | `make -C experiments summary` | The saved comparison table |
+| Check the published evidence | `make -C experiments verify` | Checksum and test results for all three datasets |
+| Recalculate the original report | `make -s -C experiments report` | Complete Markdown on stdout |
+| Collect new data | `make -C experiments rerun` | A fresh directory with source, raw rows and a report |
+| See the available commands | `make -C experiments help` | Command list and default study |
+
+If you are already in this directory, use `make summary`, `make verify`, `make report` or `make rerun`. The default study is `001-broadcasts`. You can select it explicitly with `STUDY=001-broadcasts`.
+
+Reading the [evidence](001-broadcasts/evidence.md) requires no tools. To run the commands locally, use Go 1.22 or newer, Make and a POSIX shell. Verification uses `sha256sum` or `shasum`. A fresh run also needs a Git checkout containing the [pilot commit](001-broadcasts/revision), tar and permission to open localhost sockets. See the [direct commands](001-broadcasts/README.md#verify-the-evidence) if you do not use Make.
+
+## Follow a claim back to the data
+
+The first study asks how many values workers can avoid scanning by sharing discoveries. Its [report](001-broadcasts/evidence.md#values-scanned) compares policies on the same inputs. Here is how to check the reported **14.7%** reduction.
+
+1. Find the row with **Zero present = No**, **Policy = latest** and **Reference = fifo**. Both policies use HTTP/2. Only the handling of pending updates changes.
+2. Open [the per-seed table](001-broadcasts/evidence.md#without-zero). Each cell contains three linked counts in run order. The first latest-only result for seed 42 links to [the original JSON line](001-broadcasts/raw/1.jsonl#L1). Its `Scanned` value is 4032.
+3. Sum all three counts across the 20 seeds for each policy. FIFO scanned 322,944 values and latest-only scanned 275,520. Dividing the difference of 47,424 by 322,944 gives 14.7% after rounding.
+4. Check **Fewer**, **Equal** and **More**. The analysis compares each seed’s three-run total with the reference. For inputs without zero, latest-only used fewer scans on all 20 seeds. With zero, it improved on 11 and tied on 9.
+
+The percentage describes search work. It says nothing directly about elapsed time, inference cost or throughput. The two input groups stay separate because finding zero lets the coordinator stop all workers early.
+
+## How the outputs fit together
+
+| Artifact | How it is used |
+| --- | --- |
+| [Study README](001-broadcasts/README.md) | Defines the question, conditions, interpretation and limits of the claims. |
+| [Raw JSON Lines](001-broadcasts/raw/) | Each line records one search. One file contains 20 seeds × 2 zero conditions × 4 policies = 160 rows. Each of the three files repeats that design. |
+| [Go analysis](001-broadcasts/report.go) | Pairs rows by seed, zero condition, policy and repetition. Rejects missing or duplicate combinations, inconsistent counters and answers that disagree with the recorded exhaustive minimum. |
+| [Generated evidence](001-broadcasts/evidence.md) | Displays totals, means, paired comparisons and all 480 scan counts. Each number in the detailed table points to its source line. |
+| [Checksums](001-broadcasts/SHA256SUMS) | Detect changes to the archived inputs, including the [base revision](001-broadcasts/revision) and [source patch](001-broadcasts/changes.patch). |
+
+In a raw row, compare `Answer` with `Expected` first. `Scanned` counts all values examined. `Wasted` counts the subset the coordinator could already have ruled out. `ElapsedNS` excludes setup and verification. See the [measurement notes](../docs/research-plan.md#current-pilot) for update counters, lag and age.
+
+## Recalculate from saved observations
+
+`make verify` checks hashes and runs the [report tests](001-broadcasts/report_test.go). Each rebuilt report must match its saved Markdown byte for byte. This checks the analysis without opening sockets or collecting new measurements.
+
+To inspect a replication independently, run the following from the repository root. An empty diff and a successful exit mean the files match.
+
+```sh
+cd experiments
+make verify
+make report RAW=001-broadcasts/replication/raw | diff -u 001-broadcasts/replication/evidence.md -
+```
+
+Pass a raw directory relative to `experiments/` or an absolute path. It must contain `1.jsonl`, `2.jsonl` and `3.jsonl` with the study’s exact design. Use `make rerun` to generate the complete set. A single runner invocation produces only one repetition. Keep the report beside its `raw/` directory for relative links to work.
+
+## Collect a fresh dataset
+
+From the repository root, run `make -C experiments rerun`. The [rerun script](001-broadcasts/rerun.sh) reconstructs the original runner from Git plus the archived patch, tests it, and runs the study three times. The analysis uses the current Go report generator. Each invocation prints a unique directory under `experiments/runs/`.
+
+```text
+runs/001-broadcasts.<unique-id>/
+├── source/       Go runner used for this execution
+├── source.tar    Base files before applying the patch
+├── raw/          1.jsonl, 2.jsonl and 3.jsonl
+├── evidence.md   Generated report with links to the new rows
+└── README.md     Link to the study protocol
+```
+
+Compare the new table with [the original](001-broadcasts/evidence.md). Check coverage and correct answers first, then the size and direction of the paired differences. Scheduling can change which updates arrive before a decision. Scan counts and timings can vary even with identical seeds. Repeating a seed does not add an independent input.
+
+Local runs are ignored by Git. Preserve the directory if you plan to cite it. If the command fails, keep partial files and the terminal error. A missing base commit usually means the checkout is shallow. Use a full checkout for reruns. A checksum failure means the archived inputs differ from the manifest. Inspect the changes before drawing conclusions.
+
+## Add a study
+
+Use the [four-question protocol](CONTRIBUTING.md) before collecting observations. Register the study above, keep its raw files separate, and document how a reviewer can rebuild the report and repeat the measurement.

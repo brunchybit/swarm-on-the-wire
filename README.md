@@ -1,37 +1,61 @@
 # Swarm on the Wire
 
-**How much work does a swarm waste while it waits for news from its peers?**
+**How does communication affect the work agents do and the quality of their collective decisions?**
 
-Swarm on the Wire is a local Go experiment that measures how message delivery affects a cooperative search. Workers look for the smallest integer in a dataset. If one worker finds 42, another can skip a block whose values are all at least 75. Until the news arrives, that worker may scan the whole block.
+Swarm on the Wire is a series of reproducible experiments in Go. The first study asks how much work a group can avoid by sharing discoveries. It uses synthetic workers and real HTTP/2 and UDP sockets on one machine. No model or API key is required.
 
-The pilot uses synthetic workers and real loopback sockets. You can run it without a model, API key, or external service.
+[Explore the evidence](experiments/001-broadcasts/evidence.md) · [Read the study protocol](experiments/001-broadcasts/README.md) · [See the research plan](docs/research-plan.md)
 
-## Run the pilot
+## Run experiment 001
 
-From the repository root, use Go 1.22 or newer. The runner uses only the standard library and opens temporary ports on localhost.
+From the repository root in a full Git checkout, run one command.
 
 ```sh
-go run . -workers 4 -seed 42 -pairs 2 -delay 1ms -loss 0.25
+make -C experiments rerun
 ```
 
-You’ll get 12 lines of JSON. Each of two seeds produces two searches, one with a zero that allows an early stop and one without. Each search runs under three policies in shuffled order.
+You’ll need Go 1.22+, Make, a POSIX shell, Git, tar, `sha256sum` or `shasum`, and permission to open localhost sockets.
 
-| Mode | How the coordinator shares a new minimum |
+The command verifies the archived evidence, reconstructs the runner used in the study and runs **480 searches** across 20 seeds, two input conditions, four policies and three repetitions. It prints a comparison table and the path to your new report.
+
+Open `experiments/runs/<run-id>/evidence.md` to inspect your results. Each scan count links to a row in the adjacent `raw/` directory. Each run gets a separate directory. The published reports stay unchanged.
+
+### Review the evidence without running new searches
+
+| From the repository root | What you get |
 | --- | --- |
-| `fifo` | Queues improvements in order over a persistent HTTP/2 stream |
-| `latest` | Replaces unsent improvements with the newest one over HTTP/2 |
-| `udp` | Uses the same replacement rule and sends UDP datagrams |
+| `make -C experiments summary` | The original comparison table |
+| `make -C experiments verify` | Checksum verification and byte-for-byte report checks for the original and both local replications |
+| `make -s -C experiments report` | The full Markdown report recalculated from the original observations |
 
-The coordinator can broadcast once every three rounds. This gives updates time to pile up. The loss flag discards a fraction of UDP attempts before transmission. Workers report results through reliable in-process channels in every mode.
+The [experiment guide](experiments/README.md) walks through one calculation from the original JSON rows and explains how to analyze your own runs.
 
-## Read the results
+## Why start with integer search?
 
-Compare rows with the same `Seed` and `Zero` values.
+Suppose one worker finds 42 while another is about to scan a block whose values are all at least 75. If the second worker hears about 42 in time, it can safely skip the block. How often does the message arrive in time to save work?
 
-1. Check that `Answer` equals `Expected`, the minimum found by scanning every value. The runner stops on a mismatch.
-2. Compare `Wasted` for `fifo` and `latest`. It counts values scanned even though the coordinator already knew enough to skip them. This comparison keeps HTTP/2 fixed while changing the queue.
-3. Compare `latest` and `udp`. Try running again with `-loss 0` to see how simulated loss affects the UDP result. Use `go run . -h` for all options.
+**The controlled workload** is finding the smallest integer. Every policy gets the same input for a given seed and zero condition. An exhaustive scan supplies the correct answer. This lets us count unnecessary work without introducing variation from model reasoning.
 
-`ElapsedNS` measures one search. Workers share a process and synchronize each round. HTTP/2 uses TLS and UDP is unencrypted. These differences limit what timing results can tell us about transport speed or AI agent performance.
+**The control condition** is `none`. Workers use only their own discoveries to skip blocks. In every mode the coordinator collects results and stops the search if anyone finds zero, the smallest possible value.
 
-See the [research plan](docs/research-plan.md) for the hypothesis, metric definitions, and planned multi-host, language model, and browser experiments.
+| Policy | How workers learn about discoveries |
+| --- | --- |
+| `none` | No intermediate broadcasts |
+| `fifo` | HTTP/2 sends queued improvements in order |
+| `latest` | HTTP/2 replaces unsent improvements with the newest one |
+| `udp` | UDP uses the same replacement rule with 25% simulated loss before transmission |
+
+The coordinator has one broadcast opportunity every three rounds. That deliberate constraint lets a queue build up. A smaller minimum always supersedes a larger one. Tasks where agents must reconsider conflicting evidence need a different experiment.
+
+## What did the pilot show?
+
+In the [original observations](experiments/001-broadcasts/evidence.md#values-scanned), replacing unsent HTTP/2 updates reduced total values scanned compared with FIFO. Each row below compares the same 20 seeds across three repetitions.
+
+| Input | FIFO scans | Latest-only scans | Reduction | Seeds with fewer / equal / more scans |
+| --- | ---: | ---: | ---: | ---: |
+| Without zero | 322,944 | 275,520 | 14.7% | 20 / 0 / 0 |
+| With zero | 201,024 | 168,768 | 16.0% | 11 / 9 / 0 |
+
+Compare your report’s `latest` rows with `fifo` as the reference to check the queue effect. Use the rows with `none` as the reference to see how much sharing saved overall.
+
+The inputs and correct answers are fixed. Message arrival and scan counts can vary, as the [first](experiments/001-broadcasts/replication/evidence.md) and [second](experiments/001-broadcasts/replication-2/evidence.md) local replications show. This exploratory study measures search work. Transport speed, sustained throughput and reasoning quality remain open questions.

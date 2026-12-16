@@ -5,6 +5,8 @@ import (
 	"math/rand"
 	"slices"
 	"time"
+
+	"swarm-on-the-wire/internal/decisions"
 )
 
 type block struct {
@@ -61,6 +63,7 @@ type Result struct {
 	AgeSumNS, ElapsedNS                                                    int64
 }
 type worker struct {
+	box    *mailbox
 	blocks []block
 	local  int
 	known  Update
@@ -69,6 +72,11 @@ type worker struct {
 
 func (w *worker) step(in chan Update, global Update, start time.Time) {
 	s := &w.stats
+	var poll *decisions.Poll
+	if w.box != nil {
+		poll = w.box.poll(w, global)
+		defer func() { poll.After = w.local }()
+	}
 	for len(in) > 0 {
 		s.Received++
 		if w.known.accept(<-in) {
@@ -87,7 +95,11 @@ func (w *worker) step(in chan Update, global Update, start time.Time) {
 		// Only local or delivered information can justify skipping a block.
 		// In the none control, known.Best stays at math.MaxInt. The coordinator's
 		// global.Best below measures wasted scans without influencing this decision.
-		if b.Bound >= min(w.local, w.known.Best) {
+		scan := b.Bound < min(w.local, w.known.Best)
+		if poll != nil {
+			poll.Choices = append(poll.Choices, decisions.Choice{At: time.Since(start).Nanoseconds(), Bound: b.Bound, Scan: scan})
+		}
+		if !scan {
 			continue
 		}
 		s.Scanned += len(b.Values)
@@ -118,6 +130,9 @@ func runEvery(jobs [][]block, mode string, seed int64, delay time.Duration, loss
 }
 
 func search(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64, every int, link wire) Result {
+	return searchLogged(jobs, mode, seed, delay, loss, every, link, nil)
+}
+func searchLogged(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64, every int, link wire, boxes []mailbox) Result {
 	r := Result{Mode: mode, Seed: seed, Answer: math.MaxInt}
 	rng := rand.New(rand.NewSource(seed))
 	global := Update{Task: seed, Best: math.MaxInt}
@@ -127,6 +142,9 @@ func search(jobs [][]block, mode string, seed int64, delay time.Duration, loss f
 	var start time.Time
 	for i, job := range jobs {
 		workers[i] = worker{blocks: job, known: global, local: math.MaxInt}
+		if boxes != nil {
+			workers[i].box = &boxes[i]
+		}
 		steps[i] = make(chan Update)
 		defer close(steps[i])
 		go func() {
@@ -138,6 +156,9 @@ func search(jobs [][]block, mode string, seed int64, delay time.Duration, loss f
 	}
 	var queue []Update
 	start = time.Now()
+	if boxes != nil {
+		start = boxes[0].start
+	}
 	for round := 0; ; round++ {
 		active := 0
 		for i := range workers {

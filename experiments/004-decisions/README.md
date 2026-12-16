@@ -39,3 +39,29 @@ Archive raw observations, environment, settings, checksums, source ID and the ge
 [Prior work on incorrect information](https://arxiv.org/abs/1907.06604) distinguishes the age of a message from the consequences of stale state. Here an update from 90 to 42 changes a decision on a block bounded by 75 but leaves a block bounded by 10 eligible. The open question is whether those local changes accumulate into a meaningful reduction in whole searches.
 
 If the effect clears the threshold, investigate how to get consequential updates to workers before they commit to work. If exposure changes but few decisions do, prioritize relevance or a more interdependent workload. If many local actions change without net savings, investigate downstream work. If the exposure check fails, improve timing control before comparing protocols. The workload cannot establish reasoning quality or savings in inference tokens.
+
+## Results and interpretation
+
+[Protocol commit](https://github.com/brunchybit/swarm-on-the-wire/commit/7f48694) · [Examples and field definitions](published/README.md) · [All observations](published/evidence.md)
+
+The first collection completed all 360 searches with correct answers and no retries or exclusions. With the 1 ms pause, holding decoded messages for 2 ms moved all 3,800 eligible updates past the next poll. Immediate delivery missed zero out of 3,837. With the 4 ms pause neither path missed a poll. The number of eligible sends can change when the search takes a different path.
+
+For the original bounds, the short-pause total rose from 252,096 to 274,496 values over 60 searches. The long-pause total stayed at 252,096. The difference between the two effects was **373.3 values per search** (paired 95% bootstrap interval 329.6 to 417.1). Both the timing check and the one-block threshold passed.
+
+Of 9,773 stale choices in the short delayed condition, **363 (3.7%)** would have changed if the worker knew the coordinator’s best. The first sufficient update had already been decoded in every case. These 363 local opportunities amount to 23,232 values. The matched whole searches differed by 22,400 values, or 350 blocks. A different choice can change what workers find and when, so adding up isolated opportunities overstates the net savings here.
+
+In the negative control all 4,524 eligible delayed updates missed the next poll, yet both paths scanned all 12,288 values per search. A late message matters only when it could change the decision. In this implementation each poll drains all available updates under a lock, so available but unread observations are structurally unlikely. The intervention deliberately spans a poll. Its magnitude cannot be extrapolated to the microsecond differences in 003.
+
+The next engineering question is how to recognize and prioritize consequential observations. We have not established a reason to switch transports.
+
+## Verify or repeat
+
+From a full checkout at the repository root, use the [experiment tools](../README.md).
+
+```sh
+make -C experiments verify STUDY=004-decisions
+make -s -C experiments report STUDY=004-decisions | diff -u experiments/004-decisions/published/evidence.md -
+make -C experiments rerun STUDY=004-decisions
+```
+
+The archive check recomputes the report using [the decision audit](../../internal/decisions/trace.go) and [paired analysis](report.go). The rerun collects new traces in a separate directory. Check the measured miss rates before comparing the intervals.

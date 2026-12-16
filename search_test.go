@@ -74,3 +74,24 @@ func TestNoBroadcastControl(t *testing.T) {
 		}
 	}
 }
+
+func TestSendInterval(t *testing.T) {
+	// Ten strictly improving blocks, with nine chances to enqueue an update.
+	blocks := make([]block, 10)
+	for i := range blocks {
+		for j := range blocks[i].Values {
+			blocks[i].Values[j] = 10 - i
+		}
+	}
+	for _, tc := range []struct {
+		mode                              string
+		interval, sent, replaced, pending int
+	}{
+		{"latest", 1, 9, 0, 0}, {"fifo", 3, 3, 0, 6}, {"latest", 3, 3, 5, 1}, {"latest", 20, 1, 7, 1},
+	} {
+		r := runEvery([][]block{blocks}, tc.mode, 99, 0, 0, tc.interval)
+		if r.Answer != 1 || r.Sent != tc.sent || r.Replaced != tc.replaced || r.Pending != tc.pending {
+			t.Fatal(tc, r)
+		}
+	}
+}

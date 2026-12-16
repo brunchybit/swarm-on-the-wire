@@ -102,6 +102,10 @@ func (w *worker) step(in chan Update, global Update, start time.Time) {
 // Each round starts from one global snapshot. Only the instrumentation
 // sees the snapshot. Pruning uses local and actually received values.
 func run(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64) Result {
+	return runEvery(jobs, mode, seed, delay, loss, 3)
+}
+
+func runEvery(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64, every int) Result {
 	r := Result{Mode: mode, Seed: seed, Answer: math.MaxInt}
 	var link wire
 	if mode == "none" {
@@ -162,8 +166,8 @@ func run(jobs [][]block, mode string, seed int64, delay time.Duration, loss floa
 				queue = append(queue, global)
 			}
 		}
-		// One broadcast opportunity per three rounds models a constrained sender.
-		if round%3 == 0 && len(queue) > 0 {
+		// Offer a broadcast after the first round and every configured interval thereafter.
+		if round%every == 0 && len(queue) > 0 {
 			for i := range workers {
 				r.Sent++
 				if mode == "udp" && rng.Float64() < loss {

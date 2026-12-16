@@ -55,10 +55,18 @@ jobs:
           sh check_revision.sh published/revision
           jq -e --arg rev "$(cat published/revision)" '.source_revision == $rev' published/manifest.json
       - run: make -C experiments verify
+      - name: Verify cadence evidence and pinned source
+        run: make -C experiments verify STUDY=002-cadence
       - run: go test -race -count=1 ./experiments/...
 
   reproduce:
-    name: Reproduce experiment 001
+    name: Reproduce ${{ matrix.study }}
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [001-broadcasts, 002-cadence]
+    env:
+      STUDY: ${{ matrix.study }}
     needs: evidence
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -75,14 +83,14 @@ jobs:
         run: make -C experiments rerun
       - name: Check the fresh report and source ID
         run: |
-          cd experiments/runs/001-broadcasts.*
-          cmp revision ../../001-broadcasts/published/revision
+          cd experiments/runs/"$STUDY".*
+          cmp revision "../../$STUDY/published/revision"
           sha256sum -c SHA256SUMS
           sed '/^## Every observation/,$d' evidence.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: experiment-001-${{ github.run_id }}-${{ github.run_attempt }}
+          name: experiment-${{ matrix.study }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             experiments/runs/*/raw/*.jsonl
             experiments/runs/*/manifest.json

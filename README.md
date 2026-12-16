@@ -6,6 +6,12 @@ Swarm on the Wire is a series of reproducible experiments in Go. The first study
 
 [Explore the evidence](experiments/001-broadcasts/evidence.md) · [Read the study protocol](experiments/001-broadcasts/README.md) · [See the research plan](docs/research-plan.md)
 
+## Experiment 002 · When does replacing queued updates help?
+
+The two HTTP/2 policies tied on all 24 seed totals when the coordinator could broadcast every round. At every third round, latest-only saved **730.7 values per search** compared with FIFO. The paired 95% bootstrap interval for the change in savings was 616 to 840 values. The advantage narrowed at longer intervals. See the [prospective protocol](experiments/002-cadence/README.md), [864 observations](experiments/002-cadence/published/evidence.md) and [fresh checkout](experiments/002-cadence/replication/README.md).
+
+Run `make -C experiments rerun STUDY=002-cadence` to repeat this study. Omit the study flag for experiment 001.
+
 ## Run experiment 001
 
 From the repository root in a full Git checkout, run one command.

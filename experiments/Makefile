@@ -21,6 +21,7 @@ verify:
 	@cd "$$DATA" && { if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS; else shasum -a 256 -c SHA256SUMS; fi; }
 	@cd "$$STUDY" && go test -count=1 .
 	@cd "$$STUDY" && if test "$$STUDY" = 001-broadcasts; then cd published && { if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS; else shasum -a 256 -c SHA256SUMS; fi; }; fi
+	@cd "$$STUDY" && if test -f verify.sh; then sh verify.sh; fi
 	@echo 'Verified archive hashes and reports.'
 
 report:

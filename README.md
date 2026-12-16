@@ -6,6 +6,13 @@ Swarm on the Wire is a series of reproducible experiments in Go. The first study
 
 [Explore the evidence](experiments/001-broadcasts/evidence.md) · [Read the study protocol](experiments/001-broadcasts/README.md) · [See the research plan](docs/research-plan.md)
 
+## Experiment 003 · Did faster delivery save any work?
+
+UDP delivered updates **46.60 µs sooner** than HTTP/2 over TLS in our primary comparison. Both paths scanned exactly the same number of values in all 60 matched searches. Plain TCP had the lowest pooled median. This loopback experiment holds the queue policy and message format fixed. Its results include scheduling, serialization, encryption where used and socket handling.
+
+[Protocol and results](experiments/003-transport/README.md) · [1,080 searches](experiments/003-transport/published/evidence.md) · [Fresh clone](experiments/003-transport/replication/README.md)
+
+Run `make -C experiments rerun STUDY=003-transport` on Linux or macOS. Use `verify` in place of `rerun` to check the saved evidence.
 ## Experiment 002 · When does replacing queued updates help?
 
 The two HTTP/2 policies tied on all 24 seed totals when the coordinator could broadcast every round. At every third round, latest-only saved **730.7 values per search** compared with FIFO. The paired 95% bootstrap interval for the change in savings was 616 to 840 values. The advantage narrowed at longer intervals. See the [prospective protocol](experiments/002-cadence/README.md), [864 observations](experiments/002-cadence/published/evidence.md) and [fresh checkout](experiments/002-cadence/replication/README.md).

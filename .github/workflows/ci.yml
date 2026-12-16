@@ -57,6 +57,8 @@ jobs:
       - run: make -C experiments verify
       - name: Verify cadence evidence and pinned source
         run: make -C experiments verify STUDY=002-cadence
+      - name: Verify transport evidence and pinned source
+        run: make -C experiments verify STUDY=003-transport
       - run: go test -race -count=1 ./experiments/...
 
   reproduce:
@@ -64,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        study: [001-broadcasts, 002-cadence]
+        study: [001-broadcasts, 002-cadence, 003-transport]
     env:
       STUDY: ${{ matrix.study }}
     needs: evidence

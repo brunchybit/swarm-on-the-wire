@@ -94,7 +94,7 @@ Local runs are ignored by Git. Preserve the directory if you plan to cite it. If
 
 ## Add a study
 
-Use the [five-question protocol](CONTRIBUTING.md) before writing experimental code. Register the study above, keep its raw files separate, and document how a reviewer can rebuild the report and repeat the measurement.
+Commit the [five-question protocol](CONTRIBUTING.md) and [literature review](CONTRIBUTING.md#literature-review-and-interpretation) before writing experimental code. Append the comparison with prior findings when publishing results. Register the study above, keep its raw files separate, and document how a reviewer can rebuild the report and repeat the measurement.
 
 ## Which revision runs?
 

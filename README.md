@@ -83,6 +83,8 @@ Substitute `003-transport`, `002-cadence` or `001-broadcasts` for the study name
 
 To suggest a study, start with the [five questions](experiments/CONTRIBUTING.md). What are we testing? What do we predict? How will we show the data? How can someone check it? What would we learn, and why would it matter?
 
+Each new protocol includes a [literature review](experiments/CONTRIBUTING.md#literature-review-and-interpretation) explaining what prior studies found, what remains open and how that evidence shaped the experiment. After collection we compare our results with those findings.
+
 For a new study, branch from `main` as `experiment/<id>-<slug>` and open a pull request. Keep three stages visible in Git.
 
 1. **Protocol.** Commit the prediction, controls, inputs, stopping rule and analysis plan before implementation.

@@ -19,6 +19,7 @@ If Python tooling is introduced, add packages with `uv add` instead of editing d
 
 ## Experiment integrity
 
+- Follow the [literature review and interpretation requirements](experiments/CONTRIBUTING.md#literature-review-and-interpretation). Read primary sources, verify publication status and record how prior findings shape the protocol. After collection compare results with that evidence and label retrospective additions.
 - Before writing experimental code, answer the fifth protocol question. Check prior evidence, identify the decision the study could change, and show how the outcome can distinguish competing explanations. Revise a design that cannot answer its question.
 
 - Check results against the exhaustive oracle. Exercise inputs with and without zero, valid lower bounds, obsolete or duplicate updates, and total observation loss.

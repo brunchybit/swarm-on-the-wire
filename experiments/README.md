@@ -5,8 +5,13 @@ Each study has a question, a protocol, raw observations and a report you can reb
 | Study | Status | Original data | Same-host repetitions |
 | --- | --- | --- | --- |
 | [001 · What does sharing a discovery save?](001-broadcasts/README.md) | Exploratory, retrospective | [480 searches](001-broadcasts/evidence.md) | [First](001-broadcasts/replication/evidence.md) · [Second](001-broadcasts/replication-2/evidence.md) · [Clean commit](001-broadcasts/published/README.md) |
+| [002 · When does replacing queued updates help?](002-cadence/README.md) | Prospective follow-up | [864 searches](002-cadence/published/evidence.md) | [Fresh clone](002-cadence/replication/README.md) |
 
 **What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
+
+## Select a study
+
+Append `STUDY=002-cadence` to summary, verify, report, collect or rerun for the HTTP/2 interval study. Its three raw files contain 288 searches each. Run `make -C experiments verify STUDY=002-cadence` to check the published observations and the separate replication. The historical command and worked example below apply to 001.
 
 ## Choose a task
 
@@ -63,7 +68,7 @@ Pass a raw directory relative to `experiments/` or an absolute path. It must con
 
 ## Collect a fresh dataset
 
-From the repository root, run `make -C experiments rerun`. The [run script](001-broadcasts/run.sh) exports the [published revision](001-broadcasts/published/revision). Its [measurement script](001-broadcasts/measure.sh) runs the tests, collects three repetitions and generates the report using the analysis from that same commit. Each invocation prints a unique directory under `experiments/runs/`.
+From the repository root, run `make -C experiments rerun`. The [run script](run.sh) exports the [published revision](001-broadcasts/published/revision). Its [measurement script](001-broadcasts/measure.sh) runs the tests, collects three repetitions and generates the report using the analysis from that same commit. Each invocation prints a unique directory under `experiments/runs/`.
 
 ```text
 runs/001-broadcasts.<unique-id>/
@@ -100,6 +105,6 @@ The [branching strategy](../README.md#branches-commits-and-evidence) explains wh
 
 [Research CI](../.github/workflows/ci.yml) runs on pull requests targeting main, pushes to main and manual dispatches. The Go job checks formatting, vet and race tests. The evidence job checks both pinned commits against the full Git history, compares the published manifest with the source ID, verifies checksums and rebuilds the archived reports.
 
-After evidence verification, a separate job runs the pinned experiment on Linux. Open the run summary for the comparison table. Download the experiment artifact within 14 days for its raw rows, source ID, manifest, checksums and report. A failed run may have only partial files. The workflow never commits new observations.
+After evidence verification, separate jobs run both pinned experiments on Linux. Open the run summary for the comparison table. Download the experiment artifact within 14 days for its raw rows, source ID, manifest, checksums and report. A failed run may have only partial files. The workflow never commits new observations.
 
 Correct answers and complete coverage are required. Matching the original timing, scan counts or winning policy is not a pass criterion. CI repeats the same seeds on a different host with the runner’s installed stable Go toolchain.

@@ -20,7 +20,16 @@ func main() {
 	delay := flag.Duration("delay", time.Millisecond, "pause between rounds")
 	loss := flag.Float64("loss", 0, "fraction of UDP sends to discard before transmission")
 	cadence := flag.Int("cadence", 0, "experiment 002 repetition (1-3), with fixed settings")
+	transport := flag.Int("transport", 0, "experiment 003 repetition (1-3), fixed settings")
 	flag.Parse()
+	if *transport != 0 {
+		if *transport < 1 || *transport > 3 || flag.NFlag() != 1 || flag.NArg() != 0 {
+			flag.Usage()
+			os.Exit(2)
+		}
+		runTransport(*transport)
+		return
+	}
 	if *cadence != 0 {
 		if *cadence < 1 || *cadence > 3 || flag.NFlag() != 1 || flag.NArg() != 0 {
 			flag.Usage()

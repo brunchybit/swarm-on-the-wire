@@ -106,7 +106,6 @@ func run(jobs [][]block, mode string, seed int64, delay time.Duration, loss floa
 }
 
 func runEvery(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64, every int) Result {
-	r := Result{Mode: mode, Seed: seed, Answer: math.MaxInt}
 	var link wire
 	if mode == "none" {
 		// Nil inboxes leave workers with only their own observations.
@@ -115,6 +114,11 @@ func runEvery(jobs [][]block, mode string, seed int64, delay time.Duration, loss
 		link = connect(len(jobs), len(jobs[0])+1, mode == "udp")
 		defer link.close()
 	}
+	return search(jobs, mode, seed, delay, loss, every, link)
+}
+
+func search(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64, every int, link wire) Result {
+	r := Result{Mode: mode, Seed: seed, Answer: math.MaxInt}
 	rng := rand.New(rand.NewSource(seed))
 	global := Update{Task: seed, Best: math.MaxInt}
 	workers := make([]worker, len(jobs))

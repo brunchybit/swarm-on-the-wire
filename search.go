@@ -12,6 +12,9 @@ type block struct {
 	Values [64]int
 }
 
+// workload fixes the search input for a given seed, worker count and zero flag.
+// Each improvement supersedes every earlier minimum. Message delivery still
+// determines when a worker knows enough to skip a block.
 func workload(seed int64, n int, zero bool) [][]block {
 	rng := rand.New(rand.NewSource(seed))
 	jobs := make([][]block, n)
@@ -81,6 +84,9 @@ func (w *worker) step(in chan Update, global Update, start time.Time) {
 			s.AgeSamples++
 			s.AgeSumNS += time.Since(start).Nanoseconds() - w.known.CreatedNS
 		}
+		// Only local or delivered information can justify skipping a block.
+		// In the none control, known.Best stays at math.MaxInt. The coordinator's
+		// global.Best below measures wasted scans without influencing this decision.
 		if b.Bound >= min(w.local, w.known.Best) {
 			continue
 		}
@@ -97,8 +103,14 @@ func (w *worker) step(in chan Update, global Update, start time.Time) {
 // sees the snapshot. Pruning uses local and actually received values.
 func run(jobs [][]block, mode string, seed int64, delay time.Duration, loss float64) Result {
 	r := Result{Mode: mode, Seed: seed, Answer: math.MaxInt}
-	link := connect(len(jobs), len(jobs[0])+1, mode == "udp")
-	defer link.close()
+	var link wire
+	if mode == "none" {
+		// Nil inboxes leave workers with only their own observations.
+		link.inbox = make([]chan Update, len(jobs))
+	} else {
+		link = connect(len(jobs), len(jobs[0])+1, mode == "udp")
+		defer link.close()
+	}
 	rng := rand.New(rand.NewSource(seed))
 	global := Update{Task: seed, Best: math.MaxInt}
 	workers := make([]worker, len(jobs))
@@ -140,12 +152,15 @@ func run(jobs [][]block, mode string, seed int64, delay time.Duration, loss floa
 		}
 		if r.Answer < global.Best {
 			global = Update{seed, global.Version + 1, r.Answer, time.Since(start).Nanoseconds()}
-			r.Generated += len(jobs)
-			if mode != "fifo" && len(queue) > 0 {
-				r.Replaced += len(jobs)
-				queue = nil
+			// Maintain the ground truth for wasted scans even in the control.
+			if mode != "none" {
+				r.Generated += len(jobs)
+				if mode != "fifo" && len(queue) > 0 {
+					r.Replaced += len(jobs)
+					queue = nil
+				}
+				queue = append(queue, global)
 			}
-			queue = append(queue, global)
 		}
 		// One broadcast opportunity per three rounds models a constrained sender.
 		if round%3 == 0 && len(queue) > 0 {

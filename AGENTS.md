@@ -19,6 +19,8 @@ If Python tooling is introduced, add packages with `uv add` instead of editing d
 
 ## Experiment integrity
 
+- Before writing experimental code, answer the fifth protocol question. Check prior evidence, identify the decision the study could change, and show how the outcome can distinguish competing explanations. Revise a design that cannot answer its question.
+
 - Check results against the exhaustive oracle. Exercise inputs with and without zero, valid lower bounds, obsolete or duplicate updates, and total observation loss.
 - Keep final results reliable when testing lossy observations. Workers may use their local best and received updates for pruning. Reserve the coordinator’s global snapshot for measurement.
 - Compare policies on matched inputs. Keep the send schedule, workload, and encoding fixed when isolating a queue change. Document intentional differences and update tests for any change to counter definitions.

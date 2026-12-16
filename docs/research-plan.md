@@ -105,7 +105,7 @@ The goal is for a reader to see a claim on [brunchybit.com](https://brunchybit.c
 
 ## When can an update change a decision?
 
-**Design note for 004.** This is a candidate question for review. The protocol, thresholds and analysis plan remain open.
+**Original design note for 004.** The proposal below led to [Experiment 004](../experiments/004-decisions/README.md). The study used TCP loopback and varied how long decoded updates waited before workers could use them. See the [recorded results](../experiments/004-decisions/published/evidence.md) and [local replication](../experiments/004-decisions/replication/README.md).
 
 [Experiment 003](../experiments/003-transport/README.md) found that UDP delivered updates sooner than HTTP/2 at the primary interval. Both paths scanned exactly the same number of values in every matched search. The [search loop](../search.go) pauses for 1 ms after broadcasting. Workers check their inboxes at the start of a step. The [delivery timer](../transport.go) stops after decoding, before the worker reads the update.
 

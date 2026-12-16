@@ -6,6 +6,13 @@ Swarm on the Wire is a series of reproducible experiments in Go. The first study
 
 [Explore the evidence](experiments/001-broadcasts/evidence.md) · [Read the study protocol](experiments/001-broadcasts/README.md) · [See the research plan](docs/research-plan.md)
 
+## Experiment 004 · When does an earlier update change a decision?
+
+We kept TCP fixed and held decoded updates for 2 ms before workers could read them. With a 1 ms pause between rounds, workers scanned **373.3 extra values per search** on average. With a 4 ms pause, the same hold added no work in the original run. Only 363 of 9,773 stale choices in the short delayed condition would have changed with current information.
+
+[Follow one decision](experiments/004-decisions/published/README.md) · [Protocol and interpretation](experiments/004-decisions/README.md) · [360 searches](experiments/004-decisions/published/evidence.md) · [Fresh clone](experiments/004-decisions/replication/README.md)
+
+Run `make -C experiments rerun STUDY=004-decisions` to collect a separate set of decision traces.
 ## Experiment 003 · Did faster delivery save any work?
 
 UDP delivered updates **46.60 µs sooner** than HTTP/2 over TLS in our primary comparison. Both paths scanned exactly the same number of values in all 60 matched searches. Plain TCP had the lowest pooled median. This loopback experiment holds the queue policy and message format fixed. Its results include scheduling, serialization, encryption where used and socket handling.

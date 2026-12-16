@@ -1,0 +1,1 @@
+{"study":"004-decisions","source_revision":"9fc09fde30834c717f8aa95374f8aff205e7cf97","started_utc":"2026-12-16T17:59:40Z","go":"go1.27.5","os":"darwin","arch":"arm64","workers":4,"seed_start":4001,"seed_end":4020,"pause_ms":[1,4],"hold_ms":[0,2],"blind_pause_ms":1,"transport":"tcp","repetitions":3,"command":"go run . -decisions <raw-directory>"}

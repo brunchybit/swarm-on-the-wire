@@ -21,7 +21,16 @@ func main() {
 	loss := flag.Float64("loss", 0, "fraction of UDP sends to discard before transmission")
 	cadence := flag.Int("cadence", 0, "experiment 002 repetition (1-3), with fixed settings")
 	transport := flag.Int("transport", 0, "experiment 003 repetition (1-3), fixed settings")
+	decisionsDir := flag.String("decisions", "", "experiment 004 output directory (fixed design)")
 	flag.Parse()
+	if *decisionsDir != "" {
+		if flag.NFlag() != 1 || flag.NArg() != 0 {
+			flag.Usage()
+			os.Exit(2)
+		}
+		runDecisions(*decisionsDir)
+		return
+	}
 	if *transport != 0 {
 		if *transport < 1 || *transport > 3 || flag.NFlag() != 1 || flag.NArg() != 0 {
 			flag.Usage()

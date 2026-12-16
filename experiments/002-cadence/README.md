@@ -23,3 +23,30 @@ We predict an increase larger than 64 values, one full block across the swarm pe
 ## Evidence plan
 
 Report all six intervals with mean scans per policy, paired savings, replacements and counts of seed wins, ties and losses. Link each scan count to its raw row. Treat intervals outside the primary contrast as descriptive. Archive commands, revision, runtime and checksums. Repeat from a fresh checkout and keep results separate. This design cannot establish throughput, transport superiority or reasoning quality.
+
+## Observations
+
+The [protocol commit](https://github.com/brunchybit/swarm-on-the-wire/commit/1ad4a56) preceded implementation and data collection. The [published source ID](published/revision) pins the runner, schedule and analysis. The first collection completed all 864 searches with correct answers and no exclusions or retries.
+
+| Send opportunity | FIFO scans | Latest-only scans | Mean saved per search |
+| --- | ---: | ---: | ---: |
+| Every round | 292,224 | 292,224 | 0.0 |
+| Every third round | 362,112 | 309,504 | 730.7 |
+
+Subtract the two policy totals within each row and divide by 72. The difference between those savings is **730.7 values per search** with a paired 95% bootstrap interval of **616.0 to 840.0**. The lower endpoint exceeds the 64-value threshold. All 24 seed totals tied at interval 1 and all favored latest-only at interval 3.
+
+[See the six intervals and every linked observation](published/evidence.md). The largest observed gap was at interval 5, where latest-only saved 784 values per search. At interval 20 it saved 112, with 10 ties. These comparisons are exploratory. Both policies scanned fewer values on average at interval 1 than at interval 5. A larger gap between policies does not imply a better send schedule.
+
+The data are consistent with a limited window for queue replacement to help. When the coordinator can send every improvement, there is no backlog to replace. When send opportunities are scarce, a replacement can sit unsent until the search ends. We did not isolate that latter mechanism. This study compares application queues under an imposed round schedule on one host. It does not test UDP or model inference.
+
+## Verification
+
+From a full checkout at the repository root, use Go 1.22 or newer and the [experiment tools](../README.md).
+
+```sh
+make -C experiments verify STUDY=002-cadence
+make -s -C experiments report STUDY=002-cadence | diff -u experiments/002-cadence/published/evidence.md -
+make -C experiments rerun STUDY=002-cadence
+```
+
+The first two commands check the archive and regenerate the report. The last runs fresh searches under experiments/runs/ using the recorded revision. Expect correct answers and complete coverage. Compare the paired effect, uncertainty and decision against the protocol. Scheduling can change the results.

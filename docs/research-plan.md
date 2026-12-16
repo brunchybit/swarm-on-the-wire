@@ -1,5 +1,9 @@
 # Swarm on the Wire research plan
 
+**Research question.** How does communication affect the efficiency and collective reasoning of autonomous agents?
+
+[Experiment 001](../experiments/001-broadcasts/README.md) starts with coordination. Integer search gives all policies the same decision rule and a checkable answer. The `none` control withholds intermediate observations. A separate workload is needed to test reasoning quality when observations conflict.
+
 Imagine an agent reporting its confidence in a hypothesis every 50 milliseconds.
 
 | Time | Confidence | What a peer receives |
@@ -19,14 +23,15 @@ The effect may disappear when inference dominates the time between decisions. It
 
 ## Search design
 
-Start with a deterministic distributed search. Give workers disjoint ranges of a seeded list of integers. Their job is to find the minimum of a list of nonnegative values. Include cases with a zero, where a worker can prove the answer early, and cases without one, where workers must scan or safely rule out every block.
+Start with deterministic inputs and a known minimum. Delivery timing and work counts can vary. Give workers disjoint ranges of a seeded list of integers. Their job is to find the minimum of a list of nonnegative values. Include cases with a zero, where a worker can prove the answer early, and cases without one, where workers must scan or safely rule out every block.
 
 To make intermediate updates useful, divide each range into blocks with known lower bounds. A worker can skip a block if its lower bound is at least as high as the best verified value it knows. A stale value can lead to wasted scans. An invalid bound could invalidate the answer, so test the bounds and check every result against an exhaustive scan.
 
-Workers report improved candidates to a coordinator, which distributes the best known value. Keep assignments, final local minima, completion acknowledgments, and cancellation reliable in every run. Compare three ways of distributing intermediate best values.
+Workers report improved candidates to a coordinator, which distributes the best known value. Keep assignments, final local minima, completion acknowledgments, and cancellation reliable in every run. Compare three ways of distributing intermediate best values against a control with no broadcasts.
 
 | Condition | What happens to pending updates | What it tests |
 | --- | --- | --- |
+| No broadcasts | Workers use only local minima to skip blocks | How much scanning does sharing discoveries save? |
 | Reliable baseline | Queue every improvement on a persistent HTTP/2 stream | What does waiting behind older updates cost? |
 | Reliable, latest only | Replace unsent updates with the newest value on the same stream | How much can queue management alone save? |
 | Hybrid | Send the latest value over UDP at the same send opportunities | Does best-effort delivery add anything? |
@@ -41,10 +46,12 @@ If the two latest-only conditions perform equally well and both beat the baselin
 
 ## Current pilot
 
-See the [quick start](../README.md#run-the-pilot) for commands.
+See the [experiment instructions](../README.md#run-experiment-001) for commands.
 
 Each worker goroutine gets 48 blocks of 64 integers. One range has descending bounds to generate bursts of improvements. Workers skip eligible blocks and scan at most one block per round. The coordinator collects local minima over Go channels and offers one broadcast every three rounds, starting after round one. This deliberately creates queue pressure. The delay flag sets the pause between rounds.
 
+- `none` opens no observation sockets. The coordinator still collects results every round, stops the search on zero, and tracks the global minimum for measurement. No messages are generated, so update age is undefined. With 100% simulated UDP loss, the workers should make the same decisions as in this control.
+- Compare `Scanned` across matched runs to measure total work. For each zero condition, divide the difference in total scans between the control and a policy by total control scans. Faster discovery of a zero can save work even on blocks that were still eligible for scanning.
 - `fifo` and `latest` use persistent HTTP/2 streams over TLS. `udp` uses plaintext datagrams and the latest-only queue. All three carry newline-delimited JSON.
 - `Generated = Replaced + Sent + Pending` counts individual recipient updates. Sent includes attempts discarded by the UDP loss setting. Received counts messages read by workers before they finish. Unread messages can remain even on reliable streams.
 - `Wasted` counts scanned values that the coordinator’s best at round start would have ruled out. Divide LagSum by Decisions for mean version lag and AgeSumNS by AgeSamples for mean age after the first update, when samples exist.
@@ -69,7 +76,7 @@ A full mesh of 100 agents sending each peer one update produces 9,900 directed m
 
 ## Experimental roadmap
 
-The current runner supports 1 to 64 workers. Larger populations and the benchmark suite below are planned. A useful additional control would disable intermediate broadcasts entirely to measure how much coordination saves.
+The current runner supports 1 to 64 workers. Larger populations and the benchmark suite below are planned.
 
 1. **Measure messaging overhead.** Replay fixed payloads without inference. Measure sustained throughput, median and p95/p99/p99.9 latency, CPU, memory, bytes on the wire, and loss. Measure connection setup separately from steady state.
 2. **Run the distributed search.** Start with a single-worker reference and scale through 5, 10, 25, 50, 100, 500, and 1,000 workers. Simulate decision delays of 0, 1, 10, 100, 500, and 2,000 ms. Locate where communication starts to affect useful throughput.

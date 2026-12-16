@@ -1,0 +1,1 @@
+{"study":"001-broadcasts","source_revision":"e89b9bbbcba899348e0fb6089b94713585b0200c","started_utc":"2026-12-16T14:50:15Z","go":"go1.27.5","os":"darwin","arch":"arm64","repetitions":3,"command":"go run . -workers 4 -seed 42 -pairs 20 -delay 1ms -loss 0.25"}

@@ -59,3 +59,18 @@ func TestSearch(t *testing.T) {
 		}
 	}
 }
+
+func TestNoBroadcastControl(t *testing.T) {
+	for _, zero := range []bool{false, true} {
+		jobs := workload(42, 4, zero)
+		r := run(jobs, "none", 42, 0, 0)
+		if r.Answer != oracle(jobs) || r.Generated != 0 || r.Replaced != 0 || r.Sent != 0 || r.Dropped != 0 || r.Pending != 0 || r.Received != 0 || r.Applied != 0 || r.AgeSamples != 0 {
+			t.Fatalf("control must solve the search without observations: %+v", r)
+		}
+		// Total UDP loss should leave workers with exactly the same information.
+		lost := run(jobs, "udp", 42, 0, 1)
+		if r.Scanned != lost.Scanned || r.Decisions != lost.Decisions || r.Wasted != lost.Wasted || r.LagSum != lost.LagSum || r.Wasted == 0 {
+			t.Fatalf("control %+v, total loss %+v", r, lost)
+		}
+	}
+}

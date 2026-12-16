@@ -1,3 +1,6 @@
+// Experiment 001 uses integer search to measure the work saved by sharing
+// discoveries. Workers follow a fixed rule, so the experiment measures
+// coordination without introducing model inference or judging reasoning quality.
 package main
 
 import (
@@ -28,7 +31,9 @@ func main() {
 		for _, zero := range []bool{false, true} {
 			jobs := workload(s, *n, zero)
 			expected := oracle(jobs)
-			modes := []string{"fifo", "latest", "udp"}
+			// All four policies receive the same blocks and exhaustive answer check.
+			// The none control withholds broadcasts but retains result collection.
+			modes := []string{"none", "fifo", "latest", "udp"}
 			order.Shuffle(len(modes), func(i, j int) { modes[i], modes[j] = modes[j], modes[i] })
 			for _, mode := range modes {
 				r := run(jobs, mode, s, *delay, *loss)

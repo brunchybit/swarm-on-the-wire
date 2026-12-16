@@ -20,3 +20,14 @@ reject collect 'clean working tree'
 mkdir published
 echo HEAD > published/revision
 reject rerun 'full commit SHA'
+
+# Only full ancestor IDs qualify as reproducible source references.
+cd "$dir"
+git -c user.name=Test -c user.email=test@example.invalid commit -qm second
+git rev-parse HEAD > revision
+git switch -q --detach HEAD^
+if sh "$here/check_revision.sh" revision; then exit 1; fi
+echo HEAD > revision
+if sh "$here/check_revision.sh" revision; then exit 1; fi
+git rev-parse HEAD > revision
+sh "$here/check_revision.sh" revision

@@ -95,3 +95,11 @@ Use the [four-question protocol](CONTRIBUTING.md) before collecting observations
 | `make -C experiments report` | The current report generator applied to original saved rows or the selected RAW directory |
 
 The [branching strategy](../README.md#branches-commits-and-evidence) explains why the source commit stays in Git history. The original pilot and first two archived repetitions used the patch. The [clean replication](001-broadcasts/published/README.md) records a single source commit.
+
+## What GitHub checks
+
+[Research CI](../.github/workflows/ci.yml) runs on pull requests targeting main, pushes to main and manual dispatches. The Go job checks formatting, vet and race tests. The evidence job checks both pinned commits against the full Git history, compares the published manifest with the source ID, verifies checksums and rebuilds the archived reports.
+
+After evidence verification, a separate job runs the pinned experiment on Linux. Open the run summary for the comparison table. Download the experiment artifact within 14 days for its raw rows, source ID, manifest, checksums and report. A failed run may have only partial files. The workflow never commits new observations.
+
+Correct answers and complete coverage are required. Matching the original timing, scan counts or winning policy is not a pass criterion. CI repeats the same seeds on a different host with the runner’s installed stable Go toolchain.

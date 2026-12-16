@@ -1,0 +1,60 @@
+# 005 · Does asking who needs an update cost more than it saves?
+
+**Proposed protocol for review.** No measurements yet. This is a deterministic communication cost model for the existing search. The byte counts describe application payloads under explicit assumptions. They cannot establish network throughput, packet counts or latency.
+
+## 1. What are we testing?
+
+Can a coordinator reduce the combined size of updates and recipient feedback while preserving the exact sequence of blocks each worker scans?
+
+In [004](../004-decisions/README.md), 363 of 9,773 stale block choices would have changed with fresher information in the short delayed condition. A message can affect several choices over time. The other 9,410 choices tell us nothing directly about how many messages we can suppress.
+
+Reuse the [seeded workload and pruning rule](../../search.go) with four workers, 48 blocks of 64 integers each, no zero, synchronized rounds and one send opportunity after every nonterminal round. Use reliable delivery before the next poll in a deterministic simulation. This removes variable arrival times while we measure the cost of selecting recipients. No model, sockets, loss or sleep. No worker may use the global minimum to prune unless it has received it or found it locally.
+
+### What the sender knows
+
+Model a reliable end-of-round report per participating worker containing its local minimum (four bytes) and whether blocks remain (one byte). These are explicit modeling choices for information the [existing coordinator](../../search.go) reads in process. Charge these five bytes in every arm, including final reports. Use implicit worker identity and round order on dedicated channels. Exclude setup, common scheduling signals and transport framing. Count each recipient separately.
+
+The sender may use those reports, its previous sends and the best value reported so far. For targeting, it may also use a four-byte field appended to each report from a worker with blocks remaining. Never inspect another worker’s block list, future values, seed-derived inputs or trace to make a send decision.
+
+### Four policies on each input
+
+| Policy | Rule |
+| --- | --- |
+| Local only | Collect reports and send no intermediate updates. This measures the search work with no sharing. |
+| Broadcast | Send each improvement to all workers with blocks remaining. This removes traffic to finished workers from the comparison. |
+| Informed baseline | Send each improvement only to active workers whose local and previously delivered minima both exceed it. This is the primary reference. |
+| Targeted | Reconsider the current minimum for every active recipient every round. Send only when it changes that worker’s next scan, using the reported field below. |
+
+Each worker finds the first remaining block it would scan using its current knowledge. It reports that block’s lower bound, or a sentinel if it would skip everything. Charge the field even when there is no improvement or the field contains the sentinel. Count the extra bound checks locally. Never inspect unscanned values to generate the field.
+
+Suppose the worker knows 81 and the coordinator knows 61. If the first block the worker would scan has bound 50, defer the update. If the next round’s candidate has bound 70, send 61 even if the coordinator has learned nothing new. A policy that discards the deferred update permanently can miss this second opportunity.
+
+A smaller minimum can only turn scans into skips. If it cannot rule out the first candidate, the worker will scan that same block and end its step. If it can, deliver it before the step. Under the stated timing assumptions, identical scan sequences are therefore a correctness requirement. The empirical question is how many bytes the rule saves after feedback.
+
+## 2. What do we predict?
+
+Predict a reduction of **more than 10% in combined application bytes** against the informed baseline at 96 bytes per recipient update, the padded payload size in [003](../003-transport/README.md). This is a chosen engineering threshold. The extra four bytes ride on the existing report. Report both directions separately.
+
+For each policy and seed, let R count worker reports, U count recipient updates and F count appended feedback fields. Compute B = 5R + 96U + 4F. Average 100 × (B_baseline − B_targeted) / B_baseline across seeds, weighting each seed equally.
+
+Reserve 100 study seeds 5001–5100 in ascending order, one execution per policy per seed in table order, 400 searches total. Use disjoint seeds for development. No timing outcomes or scheduling randomness. Resample 100 whole paired seeds with replacement 10,000 times using Go math/rand seed 5005. Take sorted zero-based indices 249 and 9749. Compare before rounding. A lower endpoint above 10% supports the prediction. An upper endpoint at or below 10% counts against it. Otherwise report inconclusive. This interval describes variation under this input generator.
+
+Require exhaustive answers in every arm and identical ordered per-worker scanned block IDs for broadcast, informed baseline and targeted. Stop on disagreement, missing or duplicate data, invalid bounds, accounting errors or unexpected delivery. Keep partial output and document failures and retries. No exclusions, early stopping for effect size or seed replacement.
+
+## 3. How will we show the evidence?
+
+Publish every seed and arm with scan counts, ordered block IDs, reports, feedback fields, updates, bytes in each direction, extra bound checks and exhaustive answer. Link each summary to raw rows. Log the sender’s allowed inputs, send decisions and delivered versions by round and recipient. Record the original global version separately for analysis. Show paired savings, uncertainty and counts of improvements, ties and regressions.
+
+The 96-byte format includes padding. Reprice the same traces at 4, 16 and 32 bytes per update, keeping feedback and base reports fixed. Four bytes represent just a minimum on an implicitly ordered channel. Report the pooled break-even update size as 4 × total targeted fields / total updates avoided against the informed baseline when report counts match and avoided updates are positive. Otherwise explain why no finite saving threshold exists. Also count extra messages if feedback must travel separately. These are descriptive sensitivity checks. Fewer bytes need not mean less CPU work or fewer messages.
+
+## 4. How can a reviewer check it?
+
+Before collection, test deferred delivery without a new improvement, equality at the bound, multiple skipped blocks, no candidate, finished recipients, and a worker that already knows the minimum. Enforce the information boundary through a sender interface accepting only reports and sender state. Test that changing hidden blocks while preserving reports leaves sends unchanged.
+
+Publish a pinned Go runner and an independent trace check that reconstructs decisions and totals from the logged reports and deliveries. Record the source commit, commands, environment, manifests and checksums. Verify from a fresh clone and compare deterministic rows exactly, excluding run metadata. Planned commands after implementation are `make -C experiments verify STUDY=005-selective` and `make -C experiments rerun STUDY=005-selective`.
+
+## 5. What would change our approach?
+
+[Allen, Goldman and Zilberstein](https://cdn.aaai.org/Workshops/2005/WS-05-09/WS05-09-001.pdf) model communication costs in decentralized decisions. [TarMAC](https://proceedings.mlr.press/v97/das19a.html) studies learned recipient selection. Our narrower question concerns the price of explicit recipient state under an exact, workload-specific rule.
+
+If targeting saves enough across compact payloads too, test whether the benefit survives stale feedback and real sockets. If it wins only with padding, prioritize encoding. If even the 96-byte comparison fails, examine the cost of reporting every round before investing in prediction. An inconclusive interval leaves the engineering decision open. Even a positive result would leave reasoning quality, distributed throughput and learned communication untested.

@@ -9,6 +9,8 @@ Each study has a question, a protocol, raw observations and a report you can reb
 | [003 · Does faster delivery change the search?](003-transport/README.md) | Prospective transport comparison | [1,080 searches](003-transport/published/evidence.md) | [Fresh clone](003-transport/replication/README.md) |
 | [004 · When does an earlier update change a decision?](004-decisions/README.md) | Prospective timing intervention | [360 searches](004-decisions/published/evidence.md) | [Fresh clone](004-decisions/replication/README.md) |
 
+**Proposed study** · [005 · Does asking who needs an update cost more than it saves?](005-selective/README.md) is under design review. No runner or results yet.
+
 **What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
 
 ## Select a study

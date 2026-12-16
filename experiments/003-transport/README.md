@@ -58,3 +58,5 @@ make -C experiments rerun STUDY=003-transport
 ```
 
 The saved report must regenerate exactly. Fresh runs can differ in timing, decision and scan counts. Inspect their primary interval and delivery completeness before interpreting the result. See the [experiment guide](../README.md) for prerequisites.
+
+The [fresh-clone repeat](replication/README.md) observed a 55.04 µs reduction and the same zero scan difference. The two collections use the same 20 seeds and remain separate.

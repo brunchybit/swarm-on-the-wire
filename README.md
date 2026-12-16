@@ -97,3 +97,7 @@ Merge the branch with its commits intact. Squashing or rebasing can leave the re
 **Experiment 001 is retrospective.** We collected the original pilot before committing its control condition. The [original revision](experiments/001-broadcasts/revision) and [patch](experiments/001-broadcasts/changes.patch) preserve that history. Use `make -C experiments historical` to reconstruct the original runner. The [clean-commit replication](experiments/001-broadcasts/published/README.md) pins the runner and analysis to [its source revision](experiments/001-broadcasts/published/revision). It uses the same seeds. It cannot retroactively establish a prediction.
 
 See the [contributor workflow](experiments/CONTRIBUTING.md) for collection and review steps.
+
+## License
+
+Swarm on the Wire is available under the [MIT License](LICENSE).

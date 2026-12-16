@@ -97,7 +97,7 @@ Later experiments can ask whether gossip changes convergence, whether structured
 
 The goal is for a reader to see a claim on [brunchybit.com](https://brunchybit.com), change one assumption, and reproduce the comparison locally.
 
-**Open-source repository.** Release the runner, tests, example configurations, and analysis under an open-source license. Choose the license before publication. Each published experiment should have a documented command that reproduces its figures from saved data and another that reruns the workload.
+**Open-source repository.** The project uses the [MIT License](../LICENSE). Each published experiment should have a documented command that reproduces its figures from saved data and another that reruns the workload.
 
 **Hosted playground.** Let visitors change swarm size, reasoning delay, delivery policy, and packet loss under the same seed. Show useful throughput and wasted work alongside a timeline of messages. Label simulations, recorded runs, and live measurements distinctly. Keep live transport experiments in bounded, isolated workers behind the web interface. Hosting and deployment details remain open.
 

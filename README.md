@@ -75,11 +75,13 @@ The inputs and correct answers are fixed. Message arrival and scan counts can va
 
 ## Branches, commits and evidence
 
+Before implementation, we ask [five questions](experiments/CONTRIBUTING.md). What are we testing? What do we predict? How will we show the data? How can someone check it? **What would we learn, and why would it matter?** A reproducible measurement can still miss the decision we care about. See [how this shapes the next study](docs/research-plan.md#when-can-an-update-change-a-decision).
+
 Each study lives on an `experiment/<id>-<slug>` branch from `main`. The branch groups the work for review. A full Git commit ID identifies the code that produced the observations.
 
 | Stage | What reviewers should find in Git |
 | --- | --- |
-| 1. Protocol | A `protocol(<id>)` commit records the question, hypothesis, control, metrics, seeds, stopping rule and analysis plan before data collection. |
+| 1. Protocol | A `protocol(<id>)` commit records the question, hypothesis, control, metrics, seeds, stopping rule and analysis plan before implementation. |
 | 2. Implementation | An `experiment(<id>)` commit fixes the runner, tests, settings and report generator. From a clean checkout, `make -C experiments collect` records the commit ID and runs an exported copy. |
 | 3. Evidence | A separate `evidence(<id>)` commit adds the manifest, checksums, raw observations, generated report and interpretation. Reviewers can follow the source ID back to stage 2. |
 

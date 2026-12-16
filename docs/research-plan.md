@@ -102,3 +102,32 @@ The goal is for a reader to see a claim on [brunchybit.com](https://brunchybit.c
 **Hosted playground.** Let visitors change swarm size, reasoning delay, delivery policy, and packet loss under the same seed. Show useful throughput and wasted work alongside a timeline of messages. Label simulations, recorded runs, and live measurements distinctly. Keep live transport experiments in bounded, isolated workers behind the web interface. Hosting and deployment details remain open.
 
 **Blog.** Announce the project with *What Happens When AI Agents Stop Talking Over HTTP?* Link each chart to its configuration, data, and playground scenario. Follow up with the conditions where fresh information helps, where reliability wins, and where inference hides the difference.
+
+## When can an update change a decision?
+
+**Design note for 004.** This is a candidate question for review. The protocol, thresholds and analysis plan remain open.
+
+[Experiment 003](../experiments/003-transport/README.md) found that UDP delivered updates sooner than HTTP/2 at the primary interval. Both paths scanned exactly the same number of values in every matched search. The [search loop](../search.go) pauses for 1 ms after broadcasting. Workers check their inboxes at the start of a step. The [delivery timer](../transport.go) stops after decoding, before the worker reads the update.
+
+An exploratory check of the [original rows](../experiments/003-transport/published/raw/) found that all 5,040 interval-3 messages across all three paths decoded in under 1 ms. A reviewer can check that from the repository root with jq.
+
+```sh
+jq -s '[.[] | select(.Every == 3) | .LatencyNS[]] |
+  {messages: length, maximum_ns: max, at_least_1ms: (map(select(. >= 1000000)) | length)}' \
+  experiments/003-transport/published/raw/*.jsonl
+```
+
+The maximum was 573,208 ns. Those measurements alone cannot tell us whether an update reached a worker before a particular choice or whether it would have changed that choice. Prior research on the [age of incorrect information](https://arxiv.org/abs/1907.06604) also distinguishes freshness from the consequences of acting on stale state.
+
+### What would change our approach?
+
+Suppose a worker knows a minimum of 90 and a peer finds 42. On a block bounded below by 75, receiving 42 in time changes the action from scan to skip. On a block bounded below by 10, the same update changes nothing. Both cases can have identical delivery latency.
+
+Track each update by task, worker and version from creation through send, decode, inbox insertion and application. For each decision, record the block bound, local minimum, last applied version, latest coordinator minimum available at that moment, actual poll time and action. Recompute that one choice with the coordinator’s information, holding the worker’s local state fixed. Keep this comparison out of the live pruning rule. Treat it as a one-step counterfactual. Use paired whole searches to measure total work because later choices can diverge.
+
+- If consequential updates arrive after the poll, test whether reducing delivery time prevents enough scans to justify changing the transport.
+- If updates arrive before the poll but stay unread, investigate inbox handling and worker scheduling.
+- If earlier knowledge rarely changes an action, prioritize which information to send or choose a workload with more interdependent decisions.
+- If the study cannot separate these cases, improve the trace before ranking transports.
+
+The design should include decisions on both sides of an update’s arrival, verify actual timing, and include a control where earlier delivery cannot change the action. A timed replay can test the decision rule before real sockets introduce scheduling variance.

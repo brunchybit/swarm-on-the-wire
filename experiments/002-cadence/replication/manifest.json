@@ -1,0 +1,1 @@
+{"study":"002-cadence","source_revision":"d37d8b8b9bca49b4837cb13a40cdf1c349a76cd6","started_utc":"2026-12-16T15:15:06Z","go":"go1.27.5","os":"darwin","arch":"arm64","workers":4,"seed_start":1001,"seed_end":1024,"intervals":[1,2,3,5,10,20],"delay_ms":1,"zero":false,"commands":["go run . -cadence 1","go run . -cadence 2","go run . -cadence 3"]}

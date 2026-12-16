@@ -1,102 +1,97 @@
 # Swarm on the Wire
 
-**How does communication affect the work agents do and the quality of their collective decisions?**
+**If a message reaches another agent sooner, does the group finish with less work?**
 
-Swarm on the Wire is a series of reproducible experiments in Go. The first study asks how much work a group can avoid by sharing discoveries. It uses synthetic workers and real HTTP/2 and UDP sockets on one machine. No model or API key is required.
+We [compared UDP with HTTP/2 over TLS](experiments/003-transport/README.md) on the same search inputs. UDP had the shorter delivery time on our primary measure. Yet **workers scanned the same number of values in all 60 matched pairs** at the three-round interval. So we looked at what happened between receiving an update and deciding what to do next.
 
-[Explore the evidence](experiments/001-broadcasts/evidence.md) · [Read the study protocol](experiments/001-broadcasts/README.md) · [See the research plan](docs/research-plan.md)
-
-## Experiment 004 · When does an earlier update change a decision?
-
-We kept TCP fixed and held decoded updates for 2 ms before workers could read them. With a 1 ms pause between rounds, workers scanned **373.3 extra values per search** on average. With a 4 ms pause, the same hold added no work in the original run. Only 363 of 9,773 stale choices in the short delayed condition would have changed with current information.
-
-[Follow one decision](experiments/004-decisions/published/README.md) · [Protocol and interpretation](experiments/004-decisions/README.md) · [360 searches](experiments/004-decisions/published/evidence.md) · [Fresh clone](experiments/004-decisions/replication/README.md)
-
-Run `make -C experiments rerun STUDY=004-decisions` to collect a separate set of decision traces.
-## Experiment 003 · Did faster delivery save any work?
-
-UDP delivered updates **46.60 µs sooner** than HTTP/2 over TLS in our primary comparison. Both paths scanned exactly the same number of values in all 60 matched searches. Plain TCP had the lowest pooled median. This loopback experiment holds the queue policy and message format fixed. Its results include scheduling, serialization, encryption where used and socket handling.
-
-[Protocol and results](experiments/003-transport/README.md) · [1,080 searches](experiments/003-transport/published/evidence.md) · [Fresh clone](experiments/003-transport/replication/README.md)
-
-Run `make -C experiments rerun STUDY=003-transport` on Linux or macOS. Use `verify` in place of `rerun` to check the saved evidence.
-## Experiment 002 · When does replacing queued updates help?
-
-The two HTTP/2 policies tied on all 24 seed totals when the coordinator could broadcast every round. At every third round, latest-only saved **730.7 values per search** compared with FIFO. The paired 95% bootstrap interval for the change in savings was 616 to 840 values. The advantage narrowed at longer intervals. See the [prospective protocol](experiments/002-cadence/README.md), [864 observations](experiments/002-cadence/published/evidence.md) and [fresh checkout](experiments/002-cadence/replication/README.md).
-
-Run `make -C experiments rerun STUDY=002-cadence` to repeat this study. Omit the study flag for experiment 001.
-
-## Run experiment 001
-
-From the repository root in a full Git checkout, run one command.
-
-```sh
-make -C experiments rerun
-```
-
-You’ll need Go 1.22+, Make, a POSIX shell, Git, tar, `sha256sum` or `shasum`, and permission to open localhost sockets.
-
-The command verifies the archived evidence, restores the runner and analysis from the clean replication commit and runs **480 searches** across 20 seeds, two input conditions, four policies and three repetitions. It prints a comparison table and the path to your new report.
-
-Open `experiments/runs/<run-id>/evidence.md` to inspect your results. Each scan count links to a row in the adjacent `raw/` directory. Each run gets a separate directory. The published reports stay unchanged.
-
-### Review the evidence without running new searches
-
-| From the repository root | What you get |
-| --- | --- |
-| `make -C experiments summary` | The original comparison table |
-| `make -C experiments verify` | Checksum verification and byte-for-byte report checks for the original and all three local replications |
-| `make -s -C experiments report` | The full Markdown report recalculated from the original observations |
-
-The [experiment guide](experiments/README.md) walks through one calculation from the original JSON rows and explains how to analyze your own runs.
+[Follow one decision](experiments/004-decisions/published/README.md) · [Browse all four experiments](experiments/README.md) · [Read the research plan](docs/research-plan.md)
 
 ## Why start with integer search?
 
-Suppose one worker finds 42 while another is about to scan a block whose values are all at least 75. If the second worker hears about 42 in time, it can safely skip the block. How often does the message arrive in time to save work?
+We want to understand how communication affects groups of AI agents. We started with four Go workers looking for the smallest integer. That gives us a fixed decision rule, a way to count work and an answer we can check by scanning every value. We can change how workers communicate without also changing how a model reasons. No model or API key is required.
 
-**The controlled workload** is finding the smallest integer. Every policy gets the same input for a given seed and zero condition. An exhaustive scan supplies the correct answer. This lets us count unnecessary work without introducing variation from model reasoning.
+Here’s [one recorded decision](experiments/004-decisions/published/raw/1-4001.jsonl#L2). A worker’s best value was 1,001. Its next block contained 64 values, all at least 980. The coordinator already knew about 829.
 
-**The control condition** is `none`. Workers use only their own discoveries to skip blocks. In every mode the coordinator collects results and stops the search if anyone finds zero, the smallest possible value.
+- At **0.659 ms** the receiver decoded the update containing 829.
+- At **1.851 ms** the worker checked its inbox and decided to scan the block.
+- At **2.808 ms** the update entered the inbox. We had deliberately delayed it after decoding.
 
-| Policy | How workers learn about discoveries |
-| --- | --- |
-| `none` | No intermediate broadcasts |
-| `fifo` | HTTP/2 sends queued improvements in order |
-| `latest` | HTTP/2 replaces unsent improvements with the newest one |
-| `udp` | UDP uses the same replacement rule with 25% simulated loss before transmission |
+Knowing 829 at the poll would have let the worker skip all 64 values. To measure the effect on a whole search, we also ran the same inputs without the delay. Skipping one block can change what a worker discovers later.
 
-The coordinator has one broadcast opportunity every three rounds. That deliberate constraint lets a queue build up. A smaller minimum always supersedes a larger one. Tasks where agents must reconsider conflicting evidence need a different experiment.
+## What we observed
 
-## What did the pilot show?
+All four studies ran in one process on one machine. Workers synchronized after each round. The coordinator collected results reliably through Go channels and used loopback sockets for intermediate updates. **Work** here means the number of integer values examined. The figures below come from the original collections.
 
-In the [original observations](experiments/001-broadcasts/evidence.md#values-scanned), replacing unsent HTTP/2 updates reduced total values scanned compared with FIFO. Each row below compares the same 20 seeds across three repetitions.
+### 001 · Does sharing discoveries save work?
 
-| Input | FIFO scans | Latest-only scans | Reduction | Seeds with fewer / equal / more scans |
-| --- | ---: | ---: | ---: | ---: |
-| Without zero | 322,944 | 275,520 | 14.7% | 20 / 0 / 0 |
-| With zero | 201,024 | 168,768 | 16.0% | 11 / 9 / 0 |
+In the [exploratory pilot](experiments/001-broadcasts/README.md), the coordinator could broadcast after round one and every three rounds thereafter. With no zero in the input, workers scanned 439,488 values without broadcasts, 322,944 with HTTP/2 updates sent in order (FIFO), and 275,520 when HTTP/2 kept only the newest unsent update.
 
-Compare your report’s `latest` rows with `fifo` as the reference to check the queue effect. Use the rows with `none` as the reference to see how much sharing saved overall.
+That last change saved **14.7% relative to FIFO** across 20 seeds repeated three times. With zero present, the search could end early. The reduction was 16.0%, with 11 seeds improving and 9 tying. Only the UDP condition included a 25% chance of dropping each update before transmission, so this pilot cannot isolate a transport effect.
 
-The inputs and correct answers are fixed. Message arrival and scan counts can vary, as the [first](experiments/001-broadcasts/replication/evidence.md) and [second](experiments/001-broadcasts/replication-2/evidence.md) local replications show. This exploratory study measures search work. Transport speed, sustained throughput and reasoning quality remain open questions.
+[Check the arithmetic](experiments/README.md#follow-a-claim-back-to-the-data) · [480 searches](experiments/001-broadcasts/evidence.md)
+
+### 002 · When does replacing queued updates help?
+
+With a send opportunity every round, the two HTTP/2 policies tied on all 24 seed totals. Moving to every third round increased the average saving from keeping only the newest update by **730.7 values per search** (paired 95% bootstrap interval 616 to 840).
+
+The other intervals were exploratory. The gap reached 784 values at five rounds, then fell to 456 at ten and 112 at twenty. Both policies scanned fewer values at interval one than at five.
+
+[Protocol and interpretation](experiments/002-cadence/README.md) · [864 searches](experiments/002-cadence/published/evidence.md)
+
+### 003 · Did faster delivery save work?
+
+We kept the newest unsent update, used the same message format and injected no loss. At the three-round interval, UDP’s median delivery time per search was **46.60 µs lower on average** than HTTP/2 over TLS (paired 95% bootstrap interval 39.25 to 53.88 µs). Scan counts tied in every pair.
+
+The timer ran from just before encoding through decoding. It excluded connection setup and stopped before the worker checked its inbox. Encryption, buffering and dispatch also differed between implementations. We cannot attribute the gap to reliable delivery alone.
+
+[Protocol and TCP comparison](experiments/003-transport/README.md) · [1,080 searches](experiments/003-transport/published/evidence.md)
+
+### 004 · When does a late update change a decision?
+
+We kept TCP fixed and added a 2 ms timer between decoding and inbox delivery. With a 1 ms pause between rounds, mean scans rose from 4,201.6 to 4,574.9. With a 4 ms pause, both conditions averaged 4,201.6. The difference between those two effects was **373.3 values per search** (paired 95% bootstrap interval 329.6 to 417.1).
+
+In the short-pause runs with the delay, workers made 9,773 block choices while behind the coordinator. Using the coordinator’s latest value would have changed 363 of those choices in isolation. Across whole searches, the delayed runs scanned 350 extra blocks. The imposed delay was much larger than the delivery gap in 003.
+
+[Protocol and control](experiments/004-decisions/README.md) · [360 searches](experiments/004-decisions/published/evidence.md)
+
+## What remains open?
+
+A smaller verified minimum always supersedes a larger one. Agents weighing conflicting evidence may need the history we discarded. We still want to know whether a sender can predict which updates will change another worker’s decision, and whether these choices improve correct tasks per minute or reasoning quality with real models across machines.
+
+## Check a result or run it yourself
+
+Start with a full Git clone on Linux or macOS. You’ll need Go 1.22+, Make, a POSIX shell, tar, and either `sha256sum` or `shasum`. Fresh searches also need permission to open localhost sockets.
+
+```sh
+git clone https://github.com/brunchybit/swarm-on-the-wire.git
+cd swarm-on-the-wire
+make -C experiments summary STUDY=004-decisions
+make -C experiments verify STUDY=004-decisions
+```
+
+`summary` displays the saved results. `verify` checks the archived files and rebuilds the reports from raw observations. Use the recorded source commit to collect 360 new searches.
+
+```sh
+make -C experiments rerun STUDY=004-decisions
+```
+
+Open the new `experiments/runs/<run-id>/evidence.md` alongside the [original report](experiments/004-decisions/published/evidence.md). Check the answers and coverage first, then compare the timing and scan counts. Scheduling can change both even with identical inputs.
+
+Substitute `003-transport`, `002-cadence` or `001-broadcasts` for the study name. Omitting `STUDY` selects 001. The [experiment guide](experiments/README.md) explains the raw files, replications and report commands.
 
 ## Branches, commits and evidence
 
-Before implementation, we ask [five questions](experiments/CONTRIBUTING.md). What are we testing? What do we predict? How will we show the data? How can someone check it? **What would we learn, and why would it matter?** A reproducible measurement can still miss the decision we care about. See [how this shapes the next study](docs/research-plan.md#when-can-an-update-change-a-decision).
+To suggest a study, start with the [five questions](experiments/CONTRIBUTING.md). What are we testing? What do we predict? How will we show the data? How can someone check it? What would we learn, and why would it matter?
 
-Each study lives on an `experiment/<id>-<slug>` branch from `main`. The branch groups the work for review. A full Git commit ID identifies the code that produced the observations.
+For a new study, branch from `main` as `experiment/<id>-<slug>` and open a pull request. Keep three stages visible in Git.
 
-| Stage | What reviewers should find in Git |
-| --- | --- |
-| 1. Protocol | A `protocol(<id>)` commit records the question, hypothesis, control, metrics, seeds, stopping rule and analysis plan before implementation. |
-| 2. Implementation | An `experiment(<id>)` commit fixes the runner, tests, settings and report generator. From a clean checkout, `make -C experiments collect` records the commit ID and runs an exported copy. |
-| 3. Evidence | A separate `evidence(<id>)` commit adds the manifest, checksums, raw observations, generated report and interpretation. Reviewers can follow the source ID back to stage 2. |
+1. **Protocol.** Commit the prediction, controls, inputs, stopping rule and analysis plan before implementation.
+2. **Implementation.** Commit the runner and analysis together. From a clean checkout, use `make -C experiments collect STUDY=<id>-<slug>` to measure that revision.
+3. **Evidence.** Commit the raw observations, source ID, manifest, checksums, report and interpretation separately. Preserve the commits when merging so a fresh clone can still run the recorded source.
 
-Merge the branch with its commits intact. Squashing or rebasing can leave the recorded source ID unreachable in a fresh clone. Keep earlier observations when a correction or a new analysis changes a conclusion. Document the change in a later commit.
+**Experiment 001 is retrospective.** We added the no-broadcast control before collecting the pilot data and committed it afterward. The [base revision](experiments/001-broadcasts/revision) and [patch](experiments/001-broadcasts/changes.patch) preserve that history. Use `make -C experiments historical` to reconstruct the pilot. The default rerun uses the [clean replication commit](experiments/001-broadcasts/published/revision).
 
-**Experiment 001 is retrospective.** We collected the original pilot before committing its control condition. The [original revision](experiments/001-broadcasts/revision) and [patch](experiments/001-broadcasts/changes.patch) preserve that history. Use `make -C experiments historical` to reconstruct the original runner. The [clean-commit replication](experiments/001-broadcasts/published/README.md) pins the runner and analysis to [its source revision](experiments/001-broadcasts/published/revision). It uses the same seeds. It cannot retroactively establish a prediction.
-
-See the [contributor workflow](experiments/CONTRIBUTING.md) for collection and review steps.
+If your results differ, share the study name, source commit, environment and report in an [issue](https://github.com/brunchybit/swarm-on-the-wire/issues). Keep the raw files so others can check the comparison.
 
 ## License
 

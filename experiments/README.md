@@ -13,7 +13,7 @@ Each study has a question, a protocol, raw observations and a report you can reb
 
 ## Select a study
 
-For the decision timing study, run `make -C experiments verify STUDY=004-decisions` or replace `verify` with `rerun` to collect new observations. Each of the 60 raw files covers six conditions for one seed and repetition. [Follow one block choice](004-decisions/published/README.md) from decode through polling and application.
+For the decision timing study, use a full Git checkout and run `make -C experiments verify STUDY=004-decisions` or replace `verify` with `rerun` to collect new observations. Each of the 60 raw files covers six conditions for one seed and repetition. [Follow one block choice](004-decisions/published/README.md) from decode through polling and application.
 
 For the HTTP/2, TCP and UDP comparison use `make -C experiments rerun STUDY=003-transport` from the root on Linux or macOS. Replace `rerun` with `summary`, `verify` or `report` to inspect the saved observations. The three raw files contain 360 searches each. Each row stores every decoded latency in nanoseconds. See the [primary analysis](003-transport/published/README.md) for how search medians differ from pooled percentiles.
 
@@ -26,7 +26,7 @@ Run these commands from the repository root. The shortcuts use [Make](Makefile) 
 | I want to… | Command | Output |
 | --- | --- | --- |
 | See the recorded results | `make -C experiments summary` | The saved comparison table |
-| Check the published evidence | `make -C experiments verify` | Checksum and test results for all four datasets |
+| Check the published evidence | `make -C experiments verify` | Checks on the original pilot and its three local replications |
 | Recalculate the original report | `make -s -C experiments report` | Complete Markdown on stdout |
 | Repeat the clean commit | `make -C experiments rerun` | A fresh directory with source, raw rows and a report |
 | See the available commands | `make -C experiments help` | Command list and default study |

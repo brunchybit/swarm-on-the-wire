@@ -30,3 +30,9 @@ If Python tooling is introduced, add packages with `uv add` instead of editing d
 - Use the [study protocol](experiments/CONTRIBUTING.md) and [experiment log](experiments/README.md) for each new study. Record the question, prediction and analysis plan before collecting data. Preserve the original revision and label retrospective analyses.
 - Keep the runner and analysis in Go. Generate readable evidence from immutable raw outputs and test that the archived reports regenerate exactly. Preserve failures, ties and contrary observations.
 - Link claims to the relevant comparison and source rows. Verify the archived calculation separately from a fresh run. Record reruns separately and explain observed discrepancies. A repeat on the same host and seeds is a local replication.
+
+## Git history for research
+
+- Follow the [branch and commit workflow](experiments/CONTRIBUTING.md#branch-and-commit-workflow). Use one experiment branch per study and separate protocol, implementation and evidence commits. Preserve the recorded commits when merging.
+- Collect new evidence from a clean committed revision with the runner and analysis pinned together. Record the full source SHA automatically. Keep exploratory runs distinct from confirmatory tests and preserve original observations, discrepancies and failures.
+- Check the source is reachable and compare the regenerated report with the archive before claiming reproduction. Keep 001’s historical patch solely for its retrospective pilot.

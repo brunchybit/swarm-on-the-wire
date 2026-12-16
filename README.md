@@ -59,3 +59,19 @@ In the [original observations](experiments/001-broadcasts/evidence.md#values-sca
 Compare your report’s `latest` rows with `fifo` as the reference to check the queue effect. Use the rows with `none` as the reference to see how much sharing saved overall.
 
 The inputs and correct answers are fixed. Message arrival and scan counts can vary, as the [first](experiments/001-broadcasts/replication/evidence.md) and [second](experiments/001-broadcasts/replication-2/evidence.md) local replications show. This exploratory study measures search work. Transport speed, sustained throughput and reasoning quality remain open questions.
+
+## Branches, commits and evidence
+
+Each study lives on an `experiment/<id>-<slug>` branch from `main`. The branch groups the work for review. A full Git commit ID identifies the code that produced the observations.
+
+| Stage | What reviewers should find in Git |
+| --- | --- |
+| 1. Protocol | A `protocol(<id>)` commit records the question, hypothesis, control, metrics, seeds, stopping rule and analysis plan before data collection. |
+| 2. Implementation | An `experiment(<id>)` commit fixes the runner, tests, settings and report generator. From a clean checkout, `make -C experiments collect` records the commit ID and runs an exported copy. |
+| 3. Evidence | A separate `evidence(<id>)` commit adds the manifest, checksums, raw observations, generated report and interpretation. Reviewers can follow the source ID back to stage 2. |
+
+Merge the branch with its commits intact. Squashing or rebasing can leave the recorded source ID unreachable in a fresh clone. Keep earlier observations when a correction or a new analysis changes a conclusion. Document the change in a later commit.
+
+**Experiment 001 is retrospective.** We collected the original pilot before committing its control condition. The [original revision](experiments/001-broadcasts/revision) and [patch](experiments/001-broadcasts/changes.patch) preserve that history. Use `make -C experiments historical` to reconstruct the original runner. The clean-commit replication is a separate dataset using the same seeds. It cannot retroactively establish a prediction.
+
+See the [contributor workflow](experiments/CONTRIBUTING.md) for collection and review steps.

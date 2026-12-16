@@ -16,7 +16,7 @@ make -C experiments rerun
 
 You’ll need Go 1.22+, Make, a POSIX shell, Git, tar, `sha256sum` or `shasum`, and permission to open localhost sockets.
 
-The command verifies the archived evidence, reconstructs the runner used in the study and runs **480 searches** across 20 seeds, two input conditions, four policies and three repetitions. It prints a comparison table and the path to your new report.
+The command verifies the archived evidence, restores the runner and analysis from the clean replication commit and runs **480 searches** across 20 seeds, two input conditions, four policies and three repetitions. It prints a comparison table and the path to your new report.
 
 Open `experiments/runs/<run-id>/evidence.md` to inspect your results. Each scan count links to a row in the adjacent `raw/` directory. Each run gets a separate directory. The published reports stay unchanged.
 
@@ -25,7 +25,7 @@ Open `experiments/runs/<run-id>/evidence.md` to inspect your results. Each scan 
 | From the repository root | What you get |
 | --- | --- |
 | `make -C experiments summary` | The original comparison table |
-| `make -C experiments verify` | Checksum verification and byte-for-byte report checks for the original and both local replications |
+| `make -C experiments verify` | Checksum verification and byte-for-byte report checks for the original and all three local replications |
 | `make -s -C experiments report` | The full Markdown report recalculated from the original observations |
 
 The [experiment guide](experiments/README.md) walks through one calculation from the original JSON rows and explains how to analyze your own runs.
@@ -72,6 +72,6 @@ Each study lives on an `experiment/<id>-<slug>` branch from `main`. The branch g
 
 Merge the branch with its commits intact. Squashing or rebasing can leave the recorded source ID unreachable in a fresh clone. Keep earlier observations when a correction or a new analysis changes a conclusion. Document the change in a later commit.
 
-**Experiment 001 is retrospective.** We collected the original pilot before committing its control condition. The [original revision](experiments/001-broadcasts/revision) and [patch](experiments/001-broadcasts/changes.patch) preserve that history. Use `make -C experiments historical` to reconstruct the original runner. The clean-commit replication is a separate dataset using the same seeds. It cannot retroactively establish a prediction.
+**Experiment 001 is retrospective.** We collected the original pilot before committing its control condition. The [original revision](experiments/001-broadcasts/revision) and [patch](experiments/001-broadcasts/changes.patch) preserve that history. Use `make -C experiments historical` to reconstruct the original runner. The [clean-commit replication](experiments/001-broadcasts/published/README.md) pins the runner and analysis to [its source revision](experiments/001-broadcasts/published/revision). It uses the same seeds. It cannot retroactively establish a prediction.
 
 See the [contributor workflow](experiments/CONTRIBUTING.md) for collection and review steps.

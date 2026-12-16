@@ -4,7 +4,7 @@ Each study has a question, a protocol, raw observations and a report you can reb
 
 | Study | Status | Original data | Same-host repetitions |
 | --- | --- | --- | --- |
-| [001 · What does sharing a discovery save?](001-broadcasts/README.md) | Exploratory, retrospective | [480 searches](001-broadcasts/evidence.md) | [First](001-broadcasts/replication/evidence.md) · [Second](001-broadcasts/replication-2/evidence.md) |
+| [001 · What does sharing a discovery save?](001-broadcasts/README.md) | Exploratory, retrospective | [480 searches](001-broadcasts/evidence.md) | [First](001-broadcasts/replication/evidence.md) · [Second](001-broadcasts/replication-2/evidence.md) · [Clean commit](001-broadcasts/published/README.md) |
 
 **What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
 
@@ -15,14 +15,14 @@ Run these commands from the repository root. The shortcuts use [Make](Makefile) 
 | I want to… | Command | Output |
 | --- | --- | --- |
 | See the recorded results | `make -C experiments summary` | The saved comparison table |
-| Check the published evidence | `make -C experiments verify` | Checksum and test results for all three datasets |
+| Check the published evidence | `make -C experiments verify` | Checksum and test results for all four datasets |
 | Recalculate the original report | `make -s -C experiments report` | Complete Markdown on stdout |
-| Collect new data | `make -C experiments rerun` | A fresh directory with source, raw rows and a report |
+| Repeat the clean commit | `make -C experiments rerun` | A fresh directory with source, raw rows and a report |
 | See the available commands | `make -C experiments help` | Command list and default study |
 
 If you are already in this directory, use `make summary`, `make verify`, `make report` or `make rerun`. The default study is `001-broadcasts`. You can select it explicitly with `STUDY=001-broadcasts`.
 
-Reading the [evidence](001-broadcasts/evidence.md) requires no tools. To run the commands locally, use Go 1.22 or newer, Make and a POSIX shell. Verification uses `sha256sum` or `shasum`. A fresh run also needs a Git checkout containing the [pilot commit](001-broadcasts/revision), tar and permission to open localhost sockets. See the [direct commands](001-broadcasts/README.md#verify-the-evidence) if you do not use Make.
+Reading the [evidence](001-broadcasts/evidence.md) requires no tools. To run the commands locally, use Go 1.22 or newer, Make and a POSIX shell. Verification uses `sha256sum` or `shasum`. A fresh run also needs a Git checkout containing the [published source commit](001-broadcasts/published/revision), tar and permission to open localhost sockets. See the [direct commands](001-broadcasts/README.md#verify-the-evidence) if you do not use Make.
 
 ## Follow a claim back to the data
 
@@ -63,12 +63,15 @@ Pass a raw directory relative to `experiments/` or an absolute path. It must con
 
 ## Collect a fresh dataset
 
-From the repository root, run `make -C experiments rerun`. The [rerun script](001-broadcasts/rerun.sh) reconstructs the original runner from Git plus the archived patch, tests it, and runs the study three times. The analysis uses the current Go report generator. Each invocation prints a unique directory under `experiments/runs/`.
+From the repository root, run `make -C experiments rerun`. The [run script](001-broadcasts/run.sh) exports the [published revision](001-broadcasts/published/revision). Its [measurement script](001-broadcasts/measure.sh) runs the tests, collects three repetitions and generates the report using the analysis from that same commit. Each invocation prints a unique directory under `experiments/runs/`.
 
 ```text
 runs/001-broadcasts.<unique-id>/
-├── source/       Go runner used for this execution
-├── source.tar    Base files before applying the patch
+├── source/       Runner and analysis used for this execution
+├── source.tar    Archive of the pinned commit
+├── revision      Full source commit ID
+├── manifest.json Settings, runtime and collection start time
+├── SHA256SUMS    Checksums for the local evidence
 ├── raw/          1.jsonl, 2.jsonl and 3.jsonl
 ├── evidence.md   Generated report with links to the new rows
 └── README.md     Link to the study protocol
@@ -81,3 +84,14 @@ Local runs are ignored by Git. Preserve the directory if you plan to cite it. If
 ## Add a study
 
 Use the [four-question protocol](CONTRIBUTING.md) before collecting observations. Register the study above, keep its raw files separate, and document how a reviewer can rebuild the report and repeat the measurement.
+
+## Which revision runs?
+
+| Command from the repository root | Source |
+| --- | --- |
+| `make -C experiments rerun` | The published commit for both collection and analysis |
+| `make -C experiments collect` | Clean HEAD, for a new evidence commit |
+| `make -C experiments historical` | The original pilot revision plus its saved patch, analyzed with the current report generator |
+| `make -C experiments report` | The current report generator applied to original saved rows or the selected RAW directory |
+
+The [branching strategy](../README.md#branches-commits-and-evidence) explains why the source commit stays in Git history. The original pilot and first two archived repetitions used the patch. The [clean replication](001-broadcasts/published/README.md) records a single source commit.

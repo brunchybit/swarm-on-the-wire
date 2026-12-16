@@ -52,7 +52,7 @@ func TestSummary(t *testing.T) {
 }
 
 func TestReplicationReports(t *testing.T) {
-	for _, dir := range []string{"replication", "replication-2"} {
+	for _, dir := range []string{"replication", "replication-2", "published"} {
 		rows, err := read(dir + "/raw")
 		if err != nil {
 			t.Fatal(err)

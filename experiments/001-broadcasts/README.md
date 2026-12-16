@@ -45,7 +45,7 @@ For each zero condition, sum Scanned over the 60 observations per policy. Divide
 
 For shortcuts, see [Working with experiments](../README.md). From the repository root, run `make -C experiments verify` or `make -C experiments rerun`.
 
-From this directory in a full Git checkout, check the saved inputs, regenerate all three reports and compare them byte for byte. Use `sha256sum -c SHA256SUMS` on systems that provide it.
+From this directory in a full Git checkout, check the saved inputs, regenerate all four reports and compare them byte for byte. Use `sha256sum -c SHA256SUMS` on systems that provide it.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
@@ -53,11 +53,12 @@ go test .
 go run . | diff -u evidence.md -
 go run . replication/raw | diff -u replication/evidence.md -
 go run . replication-2/raw | diff -u replication-2/evidence.md -
+go run . published/raw | diff -u published/evidence.md -
 ```
 
 [The Go analysis](report.go) checks the paired design, settings, recorded answers against Expected, and counter consistency. The hashes detect changes relative to this archive. A fresh search recomputes the exhaustive answers.
 
-## Repeat the search
+## Repeat the historical search
 
 ```sh
 sh rerun.sh
@@ -70,3 +71,7 @@ go run . -workers 4 -seed 42 -pairs 20 -delay 1ms -loss 0.25
 ```
 
 Expect the same input coverage and correct answers. Compare paired scan totals, ties and reversals. Preserve discrepancies and any partial output separately.
+
+## Repeat the clean commit
+
+The [clean replication](published/README.md) uses the same inputs and design. Run `make -C experiments rerun` from the repository root to reproduce its pinned runner and analysis. The historical patch is only needed for the earlier pilot.

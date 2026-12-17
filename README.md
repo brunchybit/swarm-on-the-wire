@@ -68,6 +68,8 @@ Before testing when to interrupt a model, we measured the time available to inte
 
 [Calibration and limitations](experiments/006-calibration/README.md) · [25 requests](experiments/006-calibration/published/evidence.md) · [Local repeat](experiments/006-calibration/replication/evidence.md)
 
+[Watch a response](experiments/006-calibration/README.md#watch-the-model) with `make -C experiments replay REQUEST=4 SPEED=0.25` offline, or `make -C experiments observe` with the local model installed.
+
 ## What remains open?
 
 A smaller verified minimum always supersedes a larger one. Agents weighing conflicting evidence may need the history we discarded. We still want to know whether targeting still helps with delayed or incomplete feedback, and whether these choices improve correct tasks per minute or reasoning quality with real models across machines.

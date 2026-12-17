@@ -47,6 +47,29 @@ For [task 4](published/raw/requests.jsonl#L5), the answer `[2, 1, 3, 2]` used le
 
 All six probes in each collection observed a busy slot followed by idle. Neither the event count nor the first idle poll establishes backend stop time, discarded tokens or compute saved. As motivated by DistServe, we separate initial response and subsequent generation, though client-visible first text also includes HTTP and buffering. Unlike the streaming and speculative systems in the [review](../../docs/research-plan.md#prior-work-and-open-question), this pilot never supplied new evidence to a running request. The next comparison needs disjoint tasks, a fixed budget and verified answers by deadline.
 
+## Watch the model
+
+From the repository root, try a recorded failure at quarter speed. Replay needs Go and Make and works offline.
+
+```sh
+make -C experiments replay REQUEST=4 SPEED=0.25
+make -C experiments replay REQUEST=19
+make -C experiments replay SPEED=0
+```
+
+Request 4 double-books slot 2. Request 19 closes the stream after four visible chunks. Request IDs match the report (0 warm-up, 1–18 complete, 19–24 probes). Omit REQUEST for all 25 independent prompts. SPEED defaults to 1, fractions slow playback, values above 1 speed it up and 0 prints immediately. Times shown are the original client observations, relative to each request. Gaps between requests were not recorded.
+
+To replay another complete collection, add `RAW=006-calibration/replication/raw` or `RAW=runs/<run-id>/raw`. Paths are relative to experiments/ unless absolute.
+
+With the [local model and server](#verify-or-repeat) installed, watch fresh text chunks arrive live.
+
+```sh
+make -C experiments observe
+make -C experiments observe REQUEST=4
+```
+
+The live viewer starts and stops its own server. A single selected request skips the other prompts, including warm-up. Display overhead can affect timings. The viewer writes no study evidence. Use the pinned rerun below for measurements. Both viewers show only the prompt and visible response. A close request can leave a partial answer. The first idle observation includes polling delay.
+
 ## Verify or repeat
 
 From a full Git checkout, verify both reports offline with Go, Make, Git, a POSIX shell, diff and a SHA-256 tool. No model or inference service is needed for verification.

@@ -29,15 +29,15 @@ func TestSchedules(t *testing.T) {
 func TestStream(t *testing.T) {
 	const event = "data: {\"content\":\"abc\",\"stop\":false}\n\n"
 	var r row
-	if err := readStream(strings.NewReader(event), time.Now(), &r, false); err == nil {
+	if err := readStream(strings.NewReader(event), time.Now(), &r, false, nil); err == nil {
 		t.Fatal("truncated stream")
 	}
 	r = row{}
-	if err := readStream(strings.NewReader(strings.Repeat(event, 6)), time.Now(), &r, true); err != nil || !r.Closed || len(r.Events) != 4 {
+	if err := readStream(strings.NewReader(strings.Repeat(event, 6)), time.Now(), &r, true, nil); err != nil || !r.Closed || len(r.Events) != 4 {
 		t.Fatal(err, r)
 	}
 	r = row{}
-	if err := readStream(strings.NewReader(event+"data: {\"stop\":true,\"content\":\"\",\"timings\":{\"predicted_n\":2}}\n"), time.Now(), &r, false); err != nil || r.Closed || len(r.Events) != 1 {
+	if err := readStream(strings.NewReader(event+"data: {\"stop\":true,\"content\":\"\",\"timings\":{\"predicted_n\":2}}\n"), time.Now(), &r, false, nil); err != nil || r.Closed || len(r.Events) != 1 {
 		t.Fatal(err, r)
 	}
 }

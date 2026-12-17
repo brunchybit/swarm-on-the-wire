@@ -91,7 +91,7 @@ type chunk struct {
 	}
 }
 
-func readStream(in io.Reader, start time.Time, r *row, probe bool) error {
+func readStream(in io.Reader, start time.Time, r *row, probe bool, show func(event)) error {
 	s := bufio.NewScanner(in)
 	for s.Scan() {
 		at := time.Since(start).Nanoseconds()
@@ -105,6 +105,9 @@ func readStream(in io.Reader, start time.Time, r *row, probe bool) error {
 		}
 		if c.Content != "" {
 			r.Events = append(r.Events, event{at, c.Content})
+			if show != nil {
+				show(r.Events[len(r.Events)-1])
+			}
 		}
 		if c.Stop {
 			r.Final = json.RawMessage(line)
@@ -150,7 +153,7 @@ func idle(ctx context.Context, start time.Time, r *row) error {
 	}
 }
 
-func execute(r *row) error {
+func execute(r *row, show func(event)) error {
 	data, err := json.Marshal(map[string]any{"prompt": r.Prompt, "stream": true, "cache_prompt": false, "temperature": 0, "seed": 6006, "n_predict": 128, "stop": []string{"<|im_end|>"}})
 	if err != nil {
 		return err
@@ -171,7 +174,7 @@ func execute(r *row) error {
 		res.Body.Close()
 		return fmt.Errorf("completion HTTP %d", res.StatusCode)
 	}
-	err = readStream(res.Body, start, r, r.Kind == "probe")
+	err = readStream(res.Body, start, r, r.Kind == "probe", show)
 	r.EndNS = time.Since(start).Nanoseconds()
 	res.Body.Close()
 	if err != nil {
@@ -191,7 +194,7 @@ func collect(dir string) error {
 	defer f.Close()
 	for i := range 25 {
 		r := design(i)
-		err := execute(&r)
+		err := execute(&r, nil)
 		if err != nil {
 			r.Error = err.Error()
 		}
@@ -297,6 +300,12 @@ func report(dir string) ([]byte, error) {
 	return out.Bytes(), nil
 }
 func main() {
+	if len(os.Args) > 1 && (os.Args[1] == "observe" || os.Args[1] == "replay") {
+		if err := view(os.Args[1]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if len(os.Args) == 3 && os.Args[1] == "collect" {
 		if err := collect(os.Args[2]); err != nil {
 			log.Fatal(err)

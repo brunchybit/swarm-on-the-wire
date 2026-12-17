@@ -15,6 +15,8 @@ Each study has a question, a protocol, raw observations and a report you can reb
 
 ## Select a study
 
+[Watch 006](006-calibration/README.md#watch-the-model) with `make -C experiments replay` offline or `make -C experiments observe` live. These two commands default to 006. Other commands default to 001.
+
 Use `make -C experiments verify STUDY=006-calibration` for offline checks. A [live calibration](006-calibration/README.md#verify-or-repeat) requires pinned model weights and a matching local runtime on macOS.
 
 Use `make -C experiments rerun STUDY=005-selective` for the feedback model. Each of 100 files contains four policies on one seed. [Check one example](005-selective/published/README.md). Use `verify` to compare the two archived collections byte for byte, excluding metadata.

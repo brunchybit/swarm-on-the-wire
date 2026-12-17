@@ -63,6 +63,8 @@ jobs:
         run: make -C experiments verify STUDY=004-decisions
       - name: Verify selective delivery traces and pinned source
         run: make -C experiments verify STUDY=005-selective
+      - name: Verify both inference calibration archives offline
+        run: make -C experiments verify STUDY=006-calibration
       - run: go test -race -count=1 ./experiments/...
 
   reproduce:

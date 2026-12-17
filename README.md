@@ -8,7 +8,7 @@ We [compared UDP with HTTP/2 over TLS](experiments/003-transport/README.md) on t
 
 ## Why start with integer search?
 
-We want to understand how communication affects groups of AI agents. We started with four Go workers looking for the smallest integer. That gives us a fixed decision rule, a way to count work and an answer we can check by scanning every value. We can change how workers communicate without also changing how a model reasons. No model or API key is required.
+We want to understand how communication affects groups of AI agents. We started with four Go workers looking for the smallest integer. That gives us a fixed decision rule, a way to count work and an answer we can check by scanning every value. We can change how workers communicate without also changing how a model reasons. Experiments 001–005 require no model or API key.
 
 Here’s [one recorded decision](experiments/004-decisions/published/raw/1-4001.jsonl#L2). A worker’s best value was 1,001. Its next block contained 64 values, all at least 980. The coordinator already knew about 829.
 
@@ -61,6 +61,12 @@ Each worker reported the lower bound of the next block it would scan. With this 
 Compared with a sender that already filters out recipients who know the new minimum, targeting saved **64.69% of modeled application bytes** at 96 bytes per update. At four bytes per update it cost **23.62% more**. Both figures average percentages across 100 inputs. This simulation assumes feedback travels with existing reports.
 
 [Protocol and literature](experiments/005-selective/README.md) · [400 searches](experiments/005-selective/published/evidence.md) · [Check one calculation](experiments/005-selective/published/README.md)
+
+### 006 · Calibrating a real inference request
+
+Before testing when to interrupt a model, we measured the time available to intervene. On six local scheduling tasks, Qwen3-4B-Instruct-2507 produced four valid schedules and double-booked a slot in the other two. Three passes gave the same answers. The median interval from first visible text to completion was 292.64 ms. Whether cancelling improves success by a deadline remains open.
+
+[Calibration and limitations](experiments/006-calibration/README.md) · [25 requests](experiments/006-calibration/published/evidence.md) · [Local repeat](experiments/006-calibration/replication/evidence.md)
 
 ## What remains open?
 

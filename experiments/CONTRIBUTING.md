@@ -26,6 +26,20 @@ Before implementation, explain what you would do if the prediction holds, fails 
 
 After collection, revisit the question. Distinguish what changed in our understanding from what remains speculative. See the [design note for 004](../docs/research-plan.md#when-can-an-update-change-a-decision).
 
+### Literature review and interpretation
+
+Include the following in each study README under question 5. Commit the first four items with the protocol before implementation. Append the fifth with the evidence. Keep the original review intact and date later additions so readers can see what informed the design.
+
+1. **Prior work.** Identify the closest published work and relevant earlier experiments. Include credible contrary evidence. Briefly record where you looked, the search terms and the date. If you found no close comparison, describe the search limits and leave novelty open.
+2. **Established findings.** For each source, state what it measured or derived, under which conditions and what it can support here. Link the exact claim to the primary source, including a section, figure or table when useful. Distinguish the authors’ findings from our interpretation.
+3. **Research gap.** Name the unresolved question and why existing evidence cannot settle it. Identify a design choice the review informed, such as the baseline, control or outcome.
+4. **Contribution.** Say whether the study replicates, extends or challenges prior work. Name what stays comparable and what changes. Label our own thresholds and modeling assumptions explicitly.
+5. **Interpretation after collection.** Compare the observed direction, magnitude and uncertainty with prior findings wherever the measures are comparable. Explain agreements, disagreements and limits, including null results. Link to our raw evidence and state which decision changed or remains open. Mark sources discovered after collection as retrospective.
+
+Prefer peer-reviewed research for empirical claims. Give authors, year, title, venue and a stable link or DOI. Check publication status against the venue. Identify journal and conference papers, workshop papers, preprints and technical standards separately. State when peer review is unverified. Use standards for specified behavior and measurements for performance claims.
+
+In the pull request, link the review and identify the design choice it informed. At evidence review, check the interpretation against both the cited sources and the recorded observations.
+
 ## Branch and commit workflow
 
 1. From an up-to-date local main, create `git switch -c experiment/<id>-<slug> main`. Use a new numbered directory for each study. See the [study index](README.md) for existing examples. Add the new study’s runner settings and report checks before collecting data.

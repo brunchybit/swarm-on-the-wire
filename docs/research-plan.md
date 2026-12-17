@@ -131,3 +131,42 @@ Track each update by task, worker and version from creation through send, decode
 - If the study cannot separate these cases, improve the trace before ranking transports.
 
 The design should include decisions on both sides of an update’s arrival, verify actual timing, and include a control where earlier delivery cannot change the action. A timed replay can test the decision rule before real sockets introduce scheduling variance.
+
+## Should a worker finish thinking when new evidence arrives?
+
+**Candidate design for 006 · 16 December 2026.** Pause packet experiments and introduce one real language model. This design note precedes the protocol. No model, thresholds or results have been selected.
+
+[004](../experiments/004-decisions/README.md) showed how to trace an update to a decision. The [Go search loop](../search.go) waits for every active worker before sending the next update. That barrier prevents a peer from interrupting an unfinished step. In 006, an independent event source must be able to deliver evidence while a request is running.
+
+### What changes during a request?
+
+Give one model a small scheduling problem with several valid solutions. A scripted peer delivers a verified new constraint, such as a room becoming unavailable. A deterministic checker enumerates feasible assignments and validates proposed schedules. Generate cases where the new constraint rules out the initial plan but leaves an alternative, cases where it removes only some alternatives, and redundant updates. Keep the sender scripted until we can measure the cost of reacting to a message separately from the cost of discovering it.
+
+Compare two policies on identical tasks, prompts and scheduled updates.
+
+- **Finish and check.** Let the request complete. Validate the answer under the latest constraints. Reuse it if valid, otherwise start a new request with the update.
+- **Cancel and restart.** When the update arrives during generation, request cancellation and submit the revised task. Charge for the incomplete request, cancellation delay, queueing and repeated input processing. Use the same revised prompt and retry limits in both policies.
+
+Give both policies the same total time and token budgets. Keep actions provisional until the update window closes. Check early completions against the final constraints and retain them in the comparison. Include a no-update control. A third, selective interruption rule can follow if these two policies show a tradeoff.
+
+For example, a room closure may invalidate a booking the model is about to propose. It may also leave its schedule intact. The runtime sees the closure, but cannot consult an ungenerated answer to decide whether to cancel. Classify cases from known task constraints before execution. Treat effects grouped by eventual answers as exploratory.
+
+### What would count as a gain?
+
+Proposed primary outcome is the fraction of tasks with a verified solution by a fixed deadline. Count timeouts, invalid answers and failed restarts. Report paired differences across tasks, elapsed time, actual input and output tokens across all attempts, and how often a first answer remained usable. Tokens produced after an update may still be useful. Keep that count separate from discarded output.
+
+Use a monotonic clock to log request submission, first token, scheduled and actual update delivery, cancellation request, confirmed stop, restart, completion and verification. A client stopping its stream cannot establish that the backend stopped computing. If the runtime cannot confirm a stop or count discarded tokens, mark those quantities unknown and limit claims to observable outcomes.
+
+Calibrate early and late arrival times on disjoint pilot tasks, then freeze the offsets from request submission for both policies. Include events that miss the generation window. Randomize paired order, isolate concurrent load and record warm-up and cache behavior. A deterministic replay with measured delays can check scheduler logic. Only real generation can tell us whether completed answers remain useful.
+
+### Prior work and open question
+
+A targeted search on 16 December 2026 covered USENIX, ACL Anthology and arXiv using “LLM inference prefill decode”, “streaming language models” and “asynchronous inference interruption”. This preliminary review informs the design. It does not establish novelty.
+
+- Zhong et al., [DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin), OSDI 2024 conference paper. Their serving study separates input processing from decoding. Record both when measuring the cost of restarting.
+- Tong et al., [From Static Inference to Dynamic Interaction](https://aclanthology.org/2026.findings-acl.498/), Findings of ACL 2026 survey. Concurrent reading and generation are a separate capability. This proposal changes context at a request boundary and makes no claim about editing an active generation.
+- Hooper et al., [Speculative Interaction Agents](https://arxiv.org/abs/2605.13360), 2026 arXiv preprint. The authors study overlapping reasoning with incoming information and tool execution. Their interaction results motivate measuring accuracy alongside latency. They do not settle the cost of discarding a potentially valid schedule in this task.
+
+The proposed extension asks whether earlier access to a verified constraint offsets the loss of useful ongoing work. If both policies almost always succeed or fail, revisit task difficulty and the deadline on pilot inputs. If only early interruptions help, investigate a timing rule before adding a second model or varying transport.
+
+Before any confirmatory run, commit the [five-question protocol](../experiments/CONTRIBUTING.md) with the model and weight hash, runtime, hardware, prompt templates, sampling and cache settings, verifier, arrival schedule, independent tasks, repeats, budgets, effect threshold, analysis plan and evidence format. Publish calibration separately and exclude those tasks from the study.

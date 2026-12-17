@@ -4,7 +4,7 @@
 
 We [compared UDP with HTTP/2 over TLS](experiments/003-transport/README.md) on the same search inputs. UDP had the shorter delivery time on our primary measure. Yet **workers scanned the same number of values in all 60 matched pairs** at the three-round interval. So we looked at what happened between receiving an update and deciding what to do next.
 
-[Follow one decision](experiments/004-decisions/published/README.md) · [Browse all four experiments](experiments/README.md) · [Read the research plan](docs/research-plan.md)
+[Follow one decision](experiments/004-decisions/published/README.md) · [Browse the experiments](experiments/README.md) · [Read the research plan](docs/research-plan.md)
 
 ## Why start with integer search?
 
@@ -20,7 +20,7 @@ Knowing 829 at the poll would have let the worker skip all 64 values. To measure
 
 ## What we observed
 
-All four studies ran in one process on one machine. Workers synchronized after each round. The coordinator collected results reliably through Go channels and used loopback sockets for intermediate updates. **Work** here means the number of integer values examined. The figures below come from the original collections.
+Studies 001–004 ran in one process on one machine. Workers synchronized after each round. The coordinator collected results reliably through Go channels and used loopback sockets for intermediate updates. Study 005 models payload bytes with guaranteed delivery before the next poll. **Work** here means the number of integer values examined. The figures below come from the original collections.
 
 ### 001 · Does sharing discoveries save work?
 
@@ -54,9 +54,17 @@ In the short-pause runs with the delay, workers made 9,773 block choices while b
 
 [Protocol and control](experiments/004-decisions/README.md) · [360 searches](experiments/004-decisions/published/evidence.md)
 
+### 005 · Does asking who needs an update cost more than it saves?
+
+Each worker reported the lower bound of the next block it would scan. With this extra four-byte field, the coordinator could defer an update until it changed that choice. Broadcast, informed and targeted delivery all preserved the same scan sequence for every worker.
+
+Compared with a sender that already filters out recipients who know the new minimum, targeting saved **64.69% of modeled application bytes** at 96 bytes per update. At four bytes per update it cost **23.62% more**. Both figures average percentages across 100 inputs. This simulation assumes feedback travels with existing reports.
+
+[Protocol and literature](experiments/005-selective/README.md) · [400 searches](experiments/005-selective/published/evidence.md) · [Check one calculation](experiments/005-selective/published/README.md)
+
 ## What remains open?
 
-A smaller verified minimum always supersedes a larger one. Agents weighing conflicting evidence may need the history we discarded. We still want to know whether a sender can predict which updates will change another worker’s decision, and whether these choices improve correct tasks per minute or reasoning quality with real models across machines.
+A smaller verified minimum always supersedes a larger one. Agents weighing conflicting evidence may need the history we discarded. We still want to know whether targeting still helps with delayed or incomplete feedback, and whether these choices improve correct tasks per minute or reasoning quality with real models across machines.
 
 ## Check a result or run it yourself
 
@@ -77,7 +85,7 @@ make -C experiments rerun STUDY=004-decisions
 
 Open the new `experiments/runs/<run-id>/evidence.md` alongside the [original report](experiments/004-decisions/published/evidence.md). Check the answers and coverage first, then compare the timing and scan counts. Scheduling can change both even with identical inputs.
 
-Substitute `003-transport`, `002-cadence` or `001-broadcasts` for the study name. Omitting `STUDY` selects 001. The [experiment guide](experiments/README.md) explains the raw files, replications and report commands.
+Substitute `005-selective`, `003-transport`, `002-cadence` or `001-broadcasts` for the study name. Omitting `STUDY` selects 001. The [experiment guide](experiments/README.md) explains the raw files, replications and report commands.
 
 ## Branches, commits and evidence
 

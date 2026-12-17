@@ -8,12 +8,13 @@ Each study has a question, a protocol, raw observations and a report you can reb
 | [002 · When does replacing queued updates help?](002-cadence/README.md) | Prospective follow-up | [864 searches](002-cadence/published/evidence.md) | [Fresh clone](002-cadence/replication/README.md) |
 | [003 · Does faster delivery change the search?](003-transport/README.md) | Prospective transport comparison | [1,080 searches](003-transport/published/evidence.md) | [Fresh clone](003-transport/replication/README.md) |
 | [004 · When does an earlier update change a decision?](004-decisions/README.md) | Prospective timing intervention | [360 searches](004-decisions/published/evidence.md) | [Fresh clone](004-decisions/replication/README.md) |
-
-**Proposed study** · [005 · Does asking who needs an update cost more than it saves?](005-selective/README.md) is under design review. No runner or results yet.
+| [005 · Does recipient feedback pay for itself?](005-selective/README.md) | Deterministic payload model | [400 searches](005-selective/published/evidence.md) | [Fresh clone](005-selective/replication/README.md) |
 
 **What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
 
 ## Select a study
+
+Use `make -C experiments rerun STUDY=005-selective` for the feedback model. Each of 100 files contains four policies on one seed. [Check one example](005-selective/published/README.md). Use `verify` to compare the two archived collections byte for byte, excluding metadata.
 
 For the decision timing study, use a full Git checkout and run `make -C experiments verify STUDY=004-decisions` or replace `verify` with `rerun` to collect new observations. Each of the 60 raw files covers six conditions for one seed and repetition. [Follow one block choice](004-decisions/published/README.md) from decode through polling and application.
 
@@ -113,6 +114,6 @@ The [branching strategy](../README.md#branches-commits-and-evidence) explains wh
 
 [Research CI](../.github/workflows/ci.yml) runs on pull requests targeting main, pushes to main and manual dispatches. The Go job checks formatting, vet and race tests. The evidence job checks pinned commits against the full Git history, compares the published manifest with the source ID, verifies checksums and rebuilds the archived reports.
 
-After evidence verification, separate jobs run all four pinned experiments on Linux. Open the run summary for the comparison table. Download the experiment artifact within 14 days for its raw rows, source ID, manifest, checksums and report. A failed run may have only partial files. The workflow never commits new observations.
+After evidence verification, separate jobs run all five pinned experiments on Linux. Open the run summary for the comparison table. Download the experiment artifact within 14 days for its raw rows, source ID, manifest, checksums and report. A failed run may have only partial files. The workflow never commits new observations.
 
-Correct answers and complete coverage are required. Matching the original timing, scan counts or winning policy is not a pass criterion. CI repeats the same seeds on a different host with the runner’s installed stable Go toolchain.
+Correct answers and complete coverage are required. For deterministic 005, CI also compares the new raw files and report byte for byte with the archive. For 001–004, matching the original timing, scan counts or winning policy is not a pass criterion. CI repeats the same seeds on a different host with the runner’s installed stable Go toolchain.

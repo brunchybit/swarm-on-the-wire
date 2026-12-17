@@ -1,6 +1,6 @@
 # 005 · Does asking who needs an update cost more than it saves?
 
-**Proposed protocol for review.** No measurements yet. This is a deterministic communication cost model for the existing search. The byte counts describe application payloads under explicit assumptions. They cannot establish network throughput, packet counts or latency.
+**Completed study.** [Results](#results-and-interpretation) · [Original protocol](https://github.com/brunchybit/swarm-on-the-wire/commit/19d4010). This is a deterministic communication cost model for the existing search. The byte counts describe application payloads under explicit assumptions. They cannot establish network throughput, packet counts or latency.
 
 ## 1. What are we testing?
 
@@ -51,7 +51,7 @@ The 96-byte format includes padding. Reprice the same traces at 4, 16 and 32 byt
 
 Before collection, test deferred delivery without a new improvement, equality at the bound, multiple skipped blocks, no candidate, finished recipients, and a worker that already knows the minimum. Enforce the information boundary through a sender interface accepting only reports and sender state. Test that changing hidden blocks while preserving reports leaves sends unchanged.
 
-Publish a pinned Go runner and an independent trace check that reconstructs decisions and totals from the logged reports and deliveries. Record the source commit, commands, environment, manifests and checksums. Verify from a fresh clone and compare deterministic rows exactly, excluding run metadata. Planned commands after implementation are `make -C experiments verify STUDY=005-selective` and `make -C experiments rerun STUDY=005-selective`.
+Publish a pinned Go runner and an independent trace check that reconstructs decisions and totals from the logged reports and deliveries. Record the source commit, commands, environment, manifests and checksums. Verify from a fresh clone and compare deterministic rows exactly, excluding run metadata. Verification and rerun commands are `make -C experiments verify STUDY=005-selective` and `make -C experiments rerun STUDY=005-selective`.
 
 ## 5. What would change our approach?
 
@@ -67,8 +67,22 @@ Publish a pinned Go runner and an independent trace check that reconstructs deci
 
 **Gap and contribution.** We extend 004 from retrospective classification to a prospective send rule. We replace variable inbox timing with guaranteed next-poll delivery so the rule can be tested in isolation. Can explicit feedback save application bytes beyond what a sender can infer from ordinary reports? We count traffic in both directions and compare against the informed baseline. The 10% threshold, field sizes and delivery guarantee are our assumptions. Neither cited paper predicts that threshold.
 
-**Interpretation after collection.** Pending. Compare the measured break-even size with the assumed payloads and report when feedback costs erase savings. Explain whether scan preservation holds and why a byte comparison alone cannot confirm or contradict TarMAC’s task performance findings.
+**Interpretation plan.** Compare the measured break-even size with the assumed payloads and report when feedback costs erase savings. Explain whether scan preservation holds and why a byte comparison alone cannot confirm or contradict TarMAC’s task performance findings.
 
 ### Engineering decision
 
 If targeting saves enough across compact payloads too, test whether the benefit survives stale feedback and real sockets. If it wins only with padding, prioritize encoding. If even the 96-byte comparison fails, examine the cost of reporting every round before investing in prediction. An inconclusive interval leaves the engineering decision open. Even a positive result would leave reasoning quality, distributed throughput and learned communication untested.
+
+## Results and interpretation
+
+[All 400 searches](published/evidence.md) · [Worked calculation](published/README.md) · [Independent checkout](replication/README.md) · [Pinned implementation](published/revision)
+
+The first collection completed with no retries or exclusions. All answers matched exhaustive search. The three sharing policies scanned the same ordered blocks per worker for all 100 seeds. Local-only scanned 715,584 values in total. Each sharing policy scanned 409,984.
+
+Targeting reduced recipient updates from 4,310 to 1,022 against the informed baseline. Workers supplied 6,254 four-byte fields and made 13,412 additional bound checks. At 96 bytes per update, mean savings across seeds were **64.69%** (paired 95% bootstrap interval 63.72% to 65.66%). The lower endpoint exceeded the prespecified 10% threshold. The fresh clone reproduced every raw file and the report exactly.
+
+The compact payload comparisons are descriptive. Targeting saved 46.54% at 32 bytes and 26.72% at 16. At four bytes it cost more on every seed, by **23.62% on average**. The 25,016 feedback bytes divided by 3,288 avoided updates give a pooled break-even size of 7.61 bytes. This ratio depends on the chosen feedback format. Separate feedback messages would also raise total messages from 10,964 informed to 13,930 targeted.
+
+**What changed?** The [prior work](#literature-review--16-december-2026) motivated charging for communication in both directions. The sign reversal shows why that choice matters. Allen and colleagues model message costs abstractly. Our byte estimates depend on a particular representation. TarMAC studies learned attention and task performance, so these estimates cannot confirm or contradict its results. This experiment also assumes fresh feedback. It does not establish a reduction in latency, CPU time or bytes on a real network.
+
+For this integer task, four-byte updates under the informed policy used 50,510 bytes in total, less than even the targeted worker reports alone (58,286 bytes). We would start with compact encoding here. For larger updates, delayed feedback is a useful next test because the first candidate can change before a message arrives.

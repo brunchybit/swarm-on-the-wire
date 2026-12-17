@@ -76,7 +76,7 @@ A full mesh of 100 agents sending each peer one update produces 9,900 directed m
 
 ## Experimental roadmap
 
-The pilot runner accepts 1 to 64 workers. The four published studies use four workers each. Larger populations and the benchmark suite below are planned.
+The pilot runner accepts 1 to 64 workers. The five published studies use four workers each. Larger populations and the benchmark suite below are planned.
 
 1. **Measure messaging overhead.** Replay fixed payloads without inference. Measure sustained throughput, median and p95/p99/p99.9 latency, CPU, memory, bytes on the wire, and loss. Measure connection setup separately from steady state.
 2. **Run the distributed search.** Start with a single-worker reference and scale through 5, 10, 25, 50, 100, 500, and 1,000 workers. Simulate decision delays of 0, 1, 10, 100, 500, and 2,000 ms. Locate where communication starts to affect useful throughput.

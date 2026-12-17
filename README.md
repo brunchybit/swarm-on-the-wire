@@ -72,7 +72,7 @@ Before testing when to interrupt a model, we measured the time available to inte
 
 ## What remains open?
 
-A smaller verified minimum always supersedes a larger one. Agents weighing conflicting evidence may need the history we discarded. We still want to know whether targeting still helps with delayed or incomplete feedback, and whether these choices improve correct tasks per minute or reasoning quality with real models across machines.
+Our search coordinator could return the correct minimum even if the workers never agreed. Can peers with different evidence reach a correct, stable agreement sooner when they receive new information in time for their next model request? [Why we returned to the swarm](docs/research-plan.md#why-we-returned-to-the-swarm) explains why we closed 006 as calibration and proposed this question for 007.
 
 ## Check a result or run it yourself
 

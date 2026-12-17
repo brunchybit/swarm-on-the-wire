@@ -61,6 +61,8 @@ jobs:
         run: make -C experiments verify STUDY=003-transport
       - name: Verify decision traces and pinned source
         run: make -C experiments verify STUDY=004-decisions
+      - name: Verify selective delivery traces and pinned source
+        run: make -C experiments verify STUDY=005-selective
       - run: go test -race -count=1 ./experiments/...
 
   reproduce:
@@ -68,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        study: [001-broadcasts, 002-cadence, 003-transport, 004-decisions]
+        study: [001-broadcasts, 002-cadence, 003-transport, 004-decisions, 005-selective]
     env:
       STUDY: ${{ matrix.study }}
     needs: evidence
@@ -90,6 +92,10 @@ jobs:
           cd experiments/runs/"$STUDY".*
           cmp revision "../../$STUDY/published/revision"
           sha256sum -c SHA256SUMS
+          if [ "$STUDY" = 005-selective ]; then
+            diff -r "../../$STUDY/published/raw" raw
+            cmp "../../$STUDY/published/evidence.md" evidence.md
+          fi
           sed '/^## Every observation/,$d' evidence.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

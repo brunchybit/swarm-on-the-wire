@@ -22,7 +22,16 @@ func main() {
 	cadence := flag.Int("cadence", 0, "experiment 002 repetition (1-3), with fixed settings")
 	transport := flag.Int("transport", 0, "experiment 003 repetition (1-3), fixed settings")
 	decisionsDir := flag.String("decisions", "", "experiment 004 output directory (fixed design)")
+	selectiveDir := flag.String("selective", "", "experiment 005 output directory (fixed design)")
 	flag.Parse()
+	if *selectiveDir != "" {
+		if flag.NFlag() != 1 || flag.NArg() != 0 {
+			flag.Usage()
+			os.Exit(2)
+		}
+		runSelective(*selectiveDir)
+		return
+	}
 	if *decisionsDir != "" {
 		if flag.NFlag() != 1 || flag.NArg() != 0 {
 			flag.Usage()

@@ -1,6 +1,5 @@
 #!/bin/sh
 set -eu
-if [ ! -d replication ]; then sh ../001-broadcasts/check_revision.sh published/revision; exit 0; fi
 cmp published/revision replication/revision
 for dir in published replication
 do

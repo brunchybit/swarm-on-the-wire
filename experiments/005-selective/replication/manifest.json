@@ -1,0 +1,1 @@
+{"study":"005-selective","source_revision":"43070d9a0796183568ae9e245352e7ca01e8d323","started_utc":"2026-12-17T04:20:38Z","go":"go1.27.5","os":"darwin","arch":"arm64","workers":4,"seed_start":5001,"seed_end":5100,"update_bytes":[96,4,16,32],"report_bytes":5,"feedback_bytes":4,"delivery":"next poll","command":"go run . -selective <raw-directory>"}

@@ -1,0 +1,16 @@
+{
+  "study": "006-calibration",
+  "source_revision": "3d6c722be70c73685cde6b57265bcf5c0e6c1d37",
+  "started_utc": "2026-12-17T05:55:12Z",
+  "go": "go version go1.27.5 darwin/arm64",
+  "cpu": "Apple M5",
+  "macOS": "27.0.1",
+  "runtime": "version: 1.1.1 (build 12977, commit 1579b0254)",
+  "flags": "--host 127.0.0.1 --port 18606 --parallel 1 --ctx-size 4096 --no-cache-prompt --cache-ram 0 --slots --threads 4",
+  "model": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "temperature": 0,
+  "seed": 6006,
+  "n_predict": 128,
+  "requests": 25
+}

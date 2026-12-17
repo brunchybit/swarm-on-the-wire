@@ -8,7 +8,7 @@ We [compared UDP with HTTP/2 over TLS](experiments/003-transport/README.md) on t
 
 ## Why start with integer search?
 
-We want to understand how communication affects groups of AI agents. We started with four Go workers looking for the smallest integer. That gives us a fixed decision rule, a way to count work and an answer we can check by scanning every value. We can change how workers communicate without also changing how a model reasons. No model or API key is required.
+We want to understand how communication affects groups of AI agents. We started with four Go workers looking for the smallest integer. That gives us a fixed decision rule, a way to count work and an answer we can check by scanning every value. We can change how workers communicate without also changing how a model reasons. Experiments 001–005 require no model or API key.
 
 Here’s [one recorded decision](experiments/004-decisions/published/raw/1-4001.jsonl#L2). A worker’s best value was 1,001. Its next block contained 64 values, all at least 980. The coordinator already knew about 829.
 
@@ -62,9 +62,17 @@ Compared with a sender that already filters out recipients who know the new mini
 
 [Protocol and literature](experiments/005-selective/README.md) · [400 searches](experiments/005-selective/published/evidence.md) · [Check one calculation](experiments/005-selective/published/README.md)
 
+### 006 · Calibrating a real inference request
+
+Before testing when to interrupt a model, we measured the time available to intervene. On six local scheduling tasks, Qwen3-4B-Instruct-2507 produced four valid schedules and double-booked a slot in the other two. Three passes gave the same answers. The median interval from first visible text to completion was 292.64 ms. Whether cancelling improves success by a deadline remains open.
+
+[Calibration and limitations](experiments/006-calibration/README.md) · [25 requests](experiments/006-calibration/published/evidence.md) · [Local repeat](experiments/006-calibration/replication/evidence.md)
+
+[Watch a response](experiments/006-calibration/README.md#watch-the-model) with `make -C experiments replay REQUEST=4 SPEED=0.25` offline, or `make -C experiments observe` with the local model installed.
+
 ## What remains open?
 
-A smaller verified minimum always supersedes a larger one. Agents weighing conflicting evidence may need the history we discarded. We still want to know whether targeting still helps with delayed or incomplete feedback, and whether these choices improve correct tasks per minute or reasoning quality with real models across machines.
+Our search coordinator could return the correct minimum even if the workers never agreed. Can peers with different evidence reach a correct, stable agreement sooner when they receive new information in time for their next model request? [Why we returned to the swarm](docs/research-plan.md#why-we-returned-to-the-swarm) explains why we closed 006 as calibration and proposed this question for 007.
 
 ## Check a result or run it yourself
 

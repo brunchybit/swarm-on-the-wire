@@ -1,4 +1,4 @@
-STUDY ?= 001-broadcasts
+STUDY ?= $(if $(filter observe replay,$(MAKECMDGOALS)),006-calibration,001-broadcasts)
 DATA = $(if $(filter 001-broadcasts,$(STUDY)),$(STUDY),$(STUDY)/published)
 RAW ?= $(DATA)/raw
 export STUDY RAW DATA
@@ -12,6 +12,8 @@ help:
 	@echo '  rerun     Repeat the published commit under runs/'
 	@echo "  collect   Measure a clean HEAD for a new evidence commit"
 	@echo "  historical   Reconstruct the original pre-commit pilot with its patch"
+	@echo "  observe   Stream local 006 responses (optional REQUEST=4)"
+	@echo "  replay    Play recorded 006 responses (REQUEST=4 SPEED=0.25, 0 = instant)"
 	@echo '  Current study: $(STUDY)'
 
 summary:
@@ -35,3 +37,14 @@ collect:
 
 historical: verify
 	@cd "$$STUDY" && sh rerun.sh
+
+.PHONY: observe replay check-viewer
+observe replay: check-viewer
+check-viewer:
+	@test "$$STUDY" = 006-calibration || { echo 'Only 006-calibration records model turns.' >&2; exit 1; }
+
+observe:
+	@cd .. && sh experiments/006-calibration/measure.sh --observe
+
+replay:
+	@go run ./006-calibration replay

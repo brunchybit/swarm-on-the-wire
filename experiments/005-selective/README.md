@@ -55,6 +55,20 @@ Publish a pinned Go runner and an independent trace check that reconstructs deci
 
 ## 5. What would change our approach?
 
-[Allen, Goldman and Zilberstein](https://cdn.aaai.org/Workshops/2005/WS-05-09/WS05-09-001.pdf) model communication costs in decentralized decisions. [TarMAC](https://proceedings.mlr.press/v97/das19a.html) studies learned recipient selection. Our narrower question concerns the price of explicit recipient state under an exact, workload-specific rule.
+### Literature review · 16 December 2026
+
+**Prior work.** We searched the web for “targeted multi agent communication”, “value of information team communication” and “distributed branch and bound selective incumbent sharing”. We checked primary papers and proceedings at PMLR and AAAI. This targeted search covers recipient selection and communication costs. It cannot establish priority across distributed search research.
+
+**Established findings and limits**
+
+- Allen, Goldman and Zilberstein (2005), [Learning to Communicate in Decentralized Systems](https://cdn.aaai.org/Workshops/2005/WS-05-09/WS05-09-001.pdf), [AAAI Multiagent Learning workshop](https://ocs.aaai.org/Press/Reports/Workshops/ws-05-09.php), peer review unverified. Their model assigns costs to messages (PDF p. 2). A worked example assigns zero cost (p. 6). We must specify what feedback costs before interpreting any reduction in sends.
+- Das et al. (2019), [TarMAC: Targeted Multi-Agent Communication](https://proceedings.mlr.press/v97/das19a.html), ICML, [peer-reviewed conference paper](https://icml.cc/Conferences/2019/StyleAuthorInstructions). The authors report benefits from learned targeting and multiple communication rounds on cooperative tasks. Their [architecture](https://proceedings.mlr.press/v97/das19a/das19a.pdf) broadcasts a key for recipients to assess relevance. A recipient attending selectively to a message does not establish that the sender avoided transmitting it.
+- In [004’s original traces](../004-decisions/published/evidence.md#which-stale-decisions-mattered), 9,410 stale choices were unchanged and 363 could have changed under the short delayed condition. These are decisions, not a count of redundant messages.
+
+**Gap and contribution.** We extend 004 from retrospective classification to a prospective send rule. We replace variable inbox timing with guaranteed next-poll delivery so the rule can be tested in isolation. Can explicit feedback save application bytes beyond what a sender can infer from ordinary reports? We count traffic in both directions and compare against the informed baseline. The 10% threshold, field sizes and delivery guarantee are our assumptions. Neither cited paper predicts that threshold.
+
+**Interpretation after collection.** Pending. Compare the measured break-even size with the assumed payloads and report when feedback costs erase savings. Explain whether scan preservation holds and why a byte comparison alone cannot confirm or contradict TarMAC’s task performance findings.
+
+### Engineering decision
 
 If targeting saves enough across compact payloads too, test whether the benefit survives stale feedback and real sockets. If it wins only with padding, prioritize encoding. If even the 96-byte comparison fails, examine the cost of reporting every round before investing in prediction. An inconclusive interval leaves the engineering decision open. Even a positive result would leave reasoning quality, distributed throughput and learned communication untested.

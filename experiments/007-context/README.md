@@ -110,3 +110,7 @@ A separate offline evaluator should reconstruct source history and independently
 [The literature review](literature.md) explains why this question follows from 001–006. Hindsight measured recovery before eviction. AWStream showed a freshness and fidelity trade-off under load. Work on information value motivates scoring what a reader can reconstruct. Here the target is the effect of applying records at different rates on a bounded view requested later. No claim of novelty.
 
 If a faster handler rescues queries, inspect whether a transport change could advance those same records. If evictions dominate, test retention before spending on bandwidth. If both rates fail even with immediate delivery, inspect budgets and projection rules. If all policies recover identical evidence, the data offer no reason to prefer a faster path for these queries. Append interpretation against prior work only after collection.
+
+### Calibration runner
+
+The first replay runner is limited to four excluded seeds. Run `make -C experiments collect STUDY=007-context` on its clean commit. Each seed file has six JSON lines in protocol order. Events are in ID order with the four initial routes first. Steps start at tick 1. Sent and Applied are inclusive event IDs, so the pending queue at tick end is exactly the range after Applied through Sent. Zero denotes absent evidence. The CSV gives one row per cutoff and arm with expected and observed IDs. The joins use rule and version keys, and the job and route indexes share those keys without retaining copies of evicted records.

@@ -1,5 +1,7 @@
 # 007 · Does faster context composition preserve more of what matters?
 
+[Controlled replay specification](replay.md) fixes the first stage. The network and model comparisons remain proposals.
+
 **Proposed design · 17 December 2026 · Review before implementation.** No runner or results. [Research rationale](../../docs/research-plan.md#why-we-returned-to-the-swarm) · [Literature and scope](literature.md) · [Study index](../README.md)
 
 ## 1. What are we testing?

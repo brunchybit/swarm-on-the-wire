@@ -72,7 +72,7 @@ Before testing when to interrupt a model, we measured the time available to inte
 
 ## What remains open?
 
-Our search coordinator could return the correct minimum even if the workers never agreed. Can peers with different evidence reach a correct, stable agreement sooner when they receive new information in time for their next model request? [Why we returned to the swarm](docs/research-plan.md#why-we-returned-to-the-swarm) explains why we closed 006 as calibration and proposed this question for 007.
+[007 · Proposed design](experiments/007-context/README.md) asks whether faster updates help workers assemble the evidence a consumer needs at a fixed deadline. A new route can supersede an older one for current traffic while erasing the explanation for an earlier failure. [Follow the model and examples](experiments/007-context/README.md) · [Read the literature review](experiments/007-context/literature.md)
 
 ## Check a result or run it yourself
 

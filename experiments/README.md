@@ -1,6 +1,6 @@
 # Working with experiments
 
-Each study has a question, a protocol, raw observations and a report you can rebuild. Start with the evidence to inspect a claim. Run the experiment again to see how it behaves on your machine.
+Each completed study has a question, a protocol, raw observations and a report you can rebuild. Start with the evidence to inspect a claim. Run the experiment again to see how it behaves on your machine.
 
 | Study | Status | Original data | Same-host repetitions |
 | --- | --- | --- | --- |
@@ -10,6 +10,8 @@ Each study has a question, a protocol, raw observations and a report you can reb
 | [004 · When does an earlier update change a decision?](004-decisions/README.md) | Prospective timing intervention | [360 searches](004-decisions/published/evidence.md) | [Fresh clone](004-decisions/replication/README.md) |
 | [005 · Does recipient feedback pay for itself?](005-selective/README.md) | Deterministic payload model | [400 searches](005-selective/published/evidence.md) | [Fresh clone](005-selective/replication/README.md) |
 | [006 · Inference calibration](006-calibration/README.md) | Exploratory pilot | [25 requests](006-calibration/published/evidence.md) | [Fresh clone](006-calibration/replication/evidence.md) |
+
+**Proposed 007** · [Does faster context composition preserve more of what matters?](007-context/README.md) The mathematical model, worked examples and [literature review](007-context/literature.md) are ready for design review. There is no runner or evidence archive yet.
 
 **What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
 

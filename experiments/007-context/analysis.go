@@ -184,6 +184,12 @@ func main() {
 	mode, dir, first, n := options(os.Args[1:])
 	var err error
 	switch mode {
+	case "retention":
+		var b []byte
+		b, err = retention(dir)
+		if err == nil {
+			_, err = os.Stdout.Write(b)
+		}
 	case "collect":
 		err = collect(dir, first, n)
 	case "report", "csv":
@@ -193,7 +199,7 @@ func main() {
 			_, err = os.Stdout.Write(b)
 		}
 	default:
-		err = fmt.Errorf("use [report|csv|collect|cal-report|cal-csv] DIR")
+		err = fmt.Errorf("use [report|csv|collect|retention|cal-report|cal-csv] DIR")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

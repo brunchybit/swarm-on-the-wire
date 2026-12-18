@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"os"
 	"testing"
 )
 
@@ -74,5 +75,32 @@ func TestArchiveChecks(t *testing.T) {
 	}
 	if !json.Valid(bytes.Split(b, []byte("\n"))[0]) {
 		t.Fatal("expected JSON lines")
+	}
+}
+
+func TestReportSelection(t *testing.T) {
+	for _, tc := range []struct {
+		args     []string
+		mode     string
+		first, n int
+	}{
+		{[]string{"published/raw"}, "report", 70101, 32},
+		{[]string{"csv", "published/raw"}, "csv", 70101, 32},
+		{[]string{"cal-report", "calibration/raw"}, "report", 70001, 4},
+		{[]string{"cal-csv", "calibration/raw"}, "csv", 70001, 4},
+	} {
+		mode, _, first, n := options(tc.args)
+		if mode != tc.mode || first != tc.first || n != tc.n {
+			t.Fatal(tc)
+		}
+	}
+}
+func TestCalibrationReplay(t *testing.T) {
+	for _, file := range []string{"evidence.md", "queries.csv"} {
+		expected, err := os.ReadFile("calibration/" + file)
+		got, e := report("calibration/raw", 70001, 4, file == "queries.csv")
+		if err != nil || e != nil || !bytes.Equal(expected, got) {
+			t.Fatal(file, err, e)
+		}
 	}
 }

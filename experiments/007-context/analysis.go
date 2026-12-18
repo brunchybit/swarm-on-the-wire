@@ -166,13 +166,22 @@ func loadName(i int) string {
 	}
 	return "burst"
 }
-func main() {
-	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "use collect, report or csv followed by raw directory")
-		os.Exit(2)
+
+func options(args []string) (mode, dir string, first, n int) {
+	if len(args) == 1 {
+		args = []string{"report", args[0]}
 	}
-	first, n := 70001, 4
-	mode, dir := os.Args[1], os.Args[2]
+	if len(args) != 2 {
+		return
+	}
+	mode, dir, first, n = args[0], args[1], 70101, 32
+	if mode == "cal-report" || mode == "cal-csv" {
+		mode, first, n = mode[4:], 70001, 4
+	}
+	return
+}
+func main() {
+	mode, dir, first, n := options(os.Args[1:])
 	var err error
 	switch mode {
 	case "collect":
@@ -184,7 +193,7 @@ func main() {
 			_, err = os.Stdout.Write(b)
 		}
 	default:
-		err = fmt.Errorf("unknown operation %s", mode)
+		err = fmt.Errorf("use [report|csv|collect|cal-report|cal-csv] DIR")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

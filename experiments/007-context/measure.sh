@@ -3,7 +3,7 @@ set -eu
 run=$1
 study=./experiments/007-context
 go test "$study"
-printf '{"study":"007-context","stage":"calibration","source_revision":"%s","started_utc":"%s","go":"%s","os":"%s","arch":"%s","first_seed":70001,"streams":4,"rates":[2,4,8],"ticks":112,"loads":["steady","burst"],"command":"go run ./experiments/007-context collect raw"}\n' \
+printf '{"study":"007-context","stage":"controlled-replay","source_revision":"%s","started_utc":"%s","go":"%s","os":"%s","arch":"%s","first_seed":70101,"streams":32,"rates":[2,4,8],"ticks":112,"loads":["steady","burst"],"command":"go run ./experiments/007-context collect raw"}\n' \
  "$(cat "$run/revision")" "$(date -u +%FT%TZ)" "$(go env GOVERSION)" "$(go env GOOS)" "$(go env GOARCH)" > "$run/manifest.json"
 go run "$study" collect "$run/raw"
 go run "$study" csv "$run/raw" > "$run/queries.csv"

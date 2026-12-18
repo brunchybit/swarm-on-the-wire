@@ -1,0 +1,1 @@
+{"study":"007-context","stage":"controlled-replay","source_revision":"9f2d7903d98fe9bb7a69e07611e928c9ad23ca8a","started_utc":"2026-12-18T01:07:09Z","go":"go1.27.5","os":"darwin","arch":"arm64","first_seed":70101,"streams":32,"rates":[2,4,8],"ticks":112,"loads":["steady","burst"],"command":"go run ./experiments/007-context collect raw"}

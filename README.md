@@ -70,9 +70,15 @@ Before testing when to interrupt a model, we measured the time available to inte
 
 [Watch a response](experiments/006-calibration/README.md#watch-the-model) with `make -C experiments replay REQUEST=4 SPEED=0.25` offline, or `make -C experiments observe` with the local model installed.
 
+### 007 · Does faster context composition preserve more of what matters?
+
+In a deterministic replay of 32 streams, doubling the number of records a handler could apply per tick raised historical evidence recovery from 200 to 404 of 1,024 questions during bursts. The gain came from queries about the newest job. For older jobs, 56 answers improved and 61 got worse as needed route versions were evicted. Under steady arrivals the rates tied.
+
+[Model and results](experiments/007-context/README.md) · [Follow a gain and a loss](experiments/007-context/published/README.md) · [Verify or repeat](experiments/007-context/README.md#verify-or-repeat)
+
 ## What remains open?
 
-Our search coordinator could return the correct minimum even if the workers never agreed. Can peers with different evidence reach a correct, stable agreement sooner when they receive new information in time for their next model request? [Why we returned to the swarm](docs/research-plan.md#why-we-returned-to-the-swarm) explains why we closed 006 as calibration and proposed this question for 007.
+Would a change in transport move enough records across those deadlines to change which evidence survives? [The research plan](docs/research-plan.md#why-we-returned-to-the-swarm) connects the replay to that question.
 
 ## Check a result or run it yourself
 
@@ -93,7 +99,7 @@ make -C experiments rerun STUDY=004-decisions
 
 Open the new `experiments/runs/<run-id>/evidence.md` alongside the [original report](experiments/004-decisions/published/evidence.md). Check the answers and coverage first, then compare the timing and scan counts. Scheduling can change both even with identical inputs.
 
-Substitute `005-selective`, `003-transport`, `002-cadence` or `001-broadcasts` for the study name. Omitting `STUDY` selects 001. The [experiment guide](experiments/README.md) explains the raw files, replications and report commands.
+Substitute `007-context`, `005-selective`, `003-transport`, `002-cadence` or `001-broadcasts` for the study name. Omitting `STUDY` selects 001. The [experiment guide](experiments/README.md) explains the raw files, replications and report commands.
 
 ## Branches, commits and evidence
 

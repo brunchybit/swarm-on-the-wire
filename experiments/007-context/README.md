@@ -2,7 +2,7 @@
 
 [Controlled replay specification](replay.md) fixes the first stage. The network and model comparisons remain proposals.
 
-**Proposed design · 17 December 2026 · Review before implementation.** No runner or results. [Research rationale](../../docs/research-plan.md#why-we-returned-to-the-swarm) · [Literature and scope](literature.md) · [Study index](../README.md)
+**Controlled replay complete.** [Results](#results-of-controlled-replay) · [Verify or repeat](#verify-or-repeat) · [Research rationale](../../docs/research-plan.md#why-we-returned-to-the-swarm) · [Literature and scope](literature.md) · [Study index](../README.md)
 
 ## 1. What are we testing?
 
@@ -111,6 +111,48 @@ A separate offline evaluator should reconstruct source history and independently
 
 If a faster handler rescues queries, inspect whether a transport change could advance those same records. If evictions dominate, test retention before spending on bandwidth. If both rates fail even with immediate delivery, inspect budgets and projection rules. If all policies recover identical evidence, the data offer no reason to prefer a faster path for these queries. Append interpretation against prior work only after collection.
 
-### Calibration runner
+## Results of controlled replay
 
-The first replay runner is limited to four excluded seeds. Run `make -C experiments collect STUDY=007-context` on its clean commit. Each seed file has six JSON lines in protocol order. Events are in ID order with the four initial routes first. Steps start at tick 1. Sent and Applied are inclusive event IDs, so the pending queue at tick end is exactly the range after Applied through Sent. Zero denotes absent evidence. The CSV gives one row per cutoff and arm with expected and observed IDs. The joins use rule and version keys, and the job and route indexes share those keys without retaining copies of evicted records.
+[Protocol commit](https://github.com/brunchybit/swarm-on-the-wire/commit/b91a78d) · [Excluded calibration](calibration/evidence.md) · [Pinned source](published/revision) · [Report](published/evidence.md) · [All cutoffs](published/queries.csv) · [Worked gain and loss](published/README.md)
+
+Under bursts, increasing service capacity from 2 to 4 records per tick raised historical recovery from 200 to 404 of 1,024 questions. The paired gain was **19.92 percentage points** with a 95% bootstrap interval of 17.48 to 22.36 across 32 streams. This clears the predeclared 5-point threshold. Both arms failed 559 of the same questions. Even the higher rate answered fewer than half.
+
+### Evidence available at the cutoff
+
+One block represents about five percentage points. Each cell below uses 1,024 scheduled questions. Only the burst historical comparison of 4 versus 2 is primary.
+
+```text
+Load     Rate   Historical                     Current
+Steady      2   ███████████        53.1%       ████████████████    81.4%
+            4   ███████████        53.1%       ████████████████    81.4%
+            8   ███████████        53.1%       ████████████████    81.4%
+Burst       2   ████               19.5%       █████████           43.6%
+            4   ████████           39.5%       ██████████████      72.0%
+            8   ███████████        54.1%       █████████████████   82.6%
+```
+
+**The demand mix matters.** Half the questions targeted the newest job. Its score rose from 49 to 258 of 512. Older jobs went from 151 to 146 of 512. The [paired recount](published/README.md#recount-every-pair) shows 56 gains and 61 losses for older jobs. In all 61 losses the faster handler still had the job and had evicted its route. This descriptive split gives no basis for claiming a general penalty for older questions.
+
+The mechanism is visible in the queue. At steady load the handler receives two records per tick and every rate keeps up. During bursts the slow handler finishes successive ticks with 4, 8, 8, 8, 6, 4, 2 and 0 records pending. The middle rate leaves 2, 4, 2, 0, 0, 0, 0 and 0. The highest rate leaves zero throughout. A newest job waiting in the queue cannot answer a question. Applying that job earlier can push an older route out of the six available slots. At 8, even an empty queue leaves 470 historical questions without evidence.
+
+All rates applied the same number of records by the end. The replay varies available service slots in a deterministic schedule. It cannot estimate CPU savings, elapsed network latency or sustainable production throughput. A current question can refer to different source prefixes across load patterns. Compare rates **within** a pattern.
+
+### Interpretation
+
+As in [004](../004-decisions/README.md), crossing a decision boundary can change work or evidence. Unlike the running minimum from [001](../001-broadcasts/README.md), later state can destroy a needed historical distinction. [Hindsight and AWStream](literature.md#the-most-relevant-evidence) motivated recording evictions alongside timeliness. Here earlier application itself can displace evidence even though delivery is lossless. Hindsight delayed retrieval in a tracing system. AWStream tested adaptation under constrained bandwidth. Neither effect size transfers to these logical ticks.
+
+This is a single versioned index with two simulated sources. We have not tested the case for distributing the index, changing retention policy or invoking a model. The next transport question is whether real path differences move enough **specific records** across cutoffs to change evidence under matched service limits. Log both gains and losses. Hold question mix and memory constant. A separate retention comparison is warranted if the consumer primarily needs older history.
+
+## Verify or repeat
+
+From a full checkout, run these commands from the repository root. No model, live sockets or external datasets are needed.
+
+```sh
+make -C experiments summary STUDY=007-context
+make -C experiments verify STUDY=007-context
+make -C experiments rerun STUDY=007-context
+```
+
+Verification checks both source revisions, hashes, all trials, the report and the CSV. Rerun exports the recorded scored revision to a new directory under experiments/runs. Compare raw files, evidence.md and queries.csv exactly. The manifest captures a new time and environment. A fresh local clone reproduced those files byte for byte. This checks reproducibility on the same seeds and adds no independent observations. For the schema and an independent recount see the [archive guide](published/README.md).
+
+The [calibration archive](calibration/README.md) contains only the four reserved development streams. Both arms showed successes and failures. We kept the generator and settings unchanged. No scored seeds were excluded.

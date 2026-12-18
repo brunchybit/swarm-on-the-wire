@@ -10,12 +10,13 @@ Each completed study has a question, a protocol, raw observations and a report y
 | [004 · When does an earlier update change a decision?](004-decisions/README.md) | Prospective timing intervention | [360 searches](004-decisions/published/evidence.md) | [Fresh clone](004-decisions/replication/README.md) |
 | [005 · Does recipient feedback pay for itself?](005-selective/README.md) | Deterministic payload model | [400 searches](005-selective/published/evidence.md) | [Fresh clone](005-selective/replication/README.md) |
 | [006 · Inference calibration](006-calibration/README.md) | Exploratory pilot | [25 requests](006-calibration/published/evidence.md) | [Fresh clone](006-calibration/replication/evidence.md) |
-
-**Proposed 007** · [Does faster context composition preserve more of what matters?](007-context/README.md) The mathematical model, worked examples and [literature review](007-context/literature.md) are ready for design review. There is no runner or evidence archive yet.
+| [007 · Context composition](007-context/README.md) | Controlled replay | [32 streams](007-context/published/evidence.md) · [Query ledger](007-context/published/queries.csv) | [Exact replay check](007-context/README.md#verify-or-repeat) |
 
 **What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
 
 ## Select a study
+
+Use `make -C experiments summary STUDY=007-context` for the burst comparison. Use `verify` for both the excluded calibration and scored evidence, or `rerun` for an exact replay. [Follow an eviction](007-context/published/README.md).
 
 [Watch 006](006-calibration/README.md#watch-the-model) with `make -C experiments replay` offline or `make -C experiments observe` live. These two commands default to 006. Other commands default to 001.
 
@@ -121,6 +122,6 @@ The [branching strategy](../README.md#branches-commits-and-evidence) explains wh
 
 [Research CI](../.github/workflows/ci.yml) runs on pull requests targeting main, pushes to main and manual dispatches. The Go job checks formatting, vet and race tests. The evidence job checks pinned commits against the full Git history, compares the published manifest with the source ID, verifies checksums and rebuilds the archived reports.
 
-After evidence verification, separate jobs run experiments 001–005 on Linux. Open the run summary for the comparison table. Download the experiment artifact within 14 days for its raw rows, source ID, manifest, checksums and report. A failed run may have only partial files. The workflow never commits new observations.
+After evidence verification, separate jobs run experiments 001–005 and 007 on Linux. Open the run summary for the comparison table. Download the experiment artifact within 14 days for its raw rows, source ID, manifest, checksums and report. A failed run may have only partial files. The workflow never commits new observations.
 
-For 001–005, correct answers and complete coverage are required. The 006 pilot verifies both archived collections offline and retains invalid model outputs. For deterministic 005, CI also compares the new raw files and report byte for byte with the archive. For 001–004, matching the original timing, scan counts or winning policy is not a pass criterion. CI repeats the same seeds on a different host with the runner’s installed stable Go toolchain.
+For 001–005, correct answers and complete coverage are required. The 006 pilot verifies both archived collections offline and retains invalid model outputs. For deterministic 005 and 007, CI also compares the new raw files and report byte for byte with the archive. For 001–004, matching the original timing, scan counts or winning policy is not a pass criterion. CI repeats the same seeds on a different host with the runner’s installed stable Go toolchain.

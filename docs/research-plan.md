@@ -177,7 +177,7 @@ Before any confirmatory run, commit the [five-question protocol](../experiments/
 
 ## Why we returned to the swarm
 
-**Research direction · 17 December 2026.** Keep [006](../experiments/006-calibration/README.md) as inference calibration. We are setting aside interruption and peer agreement to study what the workers can assemble **before** a request. The [proposed 007 design](../experiments/007-context/README.md) separates context that changes continuously from the bounded view a consumer receives.
+**Research direction · 17 December 2026.** Keep [006](../experiments/006-calibration/README.md) as inference calibration. We are setting aside interruption and peer agreement to study what the workers can assemble **before** a request. The [007 design](../experiments/007-context/README.md) separates context that changes continuously from the bounded view a consumer receives.
 
 ### What the workers already shared
 
@@ -194,3 +194,9 @@ A [local calibration](../experiments/006-calibration/published/evidence.md) meas
 Hold the source history, query times and storage limits fixed. Vary how quickly a recipient can apply the observations. Compare its projected records against an independent history at each cutoff. Earlier application can complete a useful join. It can also displace older evidence. Check both outcomes before asking whether a different transport changes what the recipient can use.
 
 [007 model and worked examples](../experiments/007-context/README.md) · [Evidence from prior work](../experiments/007-context/literature.md)
+
+### What survived the cutoff
+
+[007A](../experiments/007-context/README.md#results-of-controlled-replay) found that doubling service capacity helped historical queries overall during bursts. [The age split](../experiments/007-context/published/README.md#recount-every-pair) shows why we should track whose history survives. The newest job accounted for the gain. All 61 losses involved an older job whose route was evicted sooner.
+
+The replay fixed delivery. Before comparing real transports, specify a mapping from logical ticks to measured time on disjoint calibration streams. Verify the ability to sustain the offered rate. Match service capacity and memory, report actual delivery and overflow, and retain a no-loss control. Track whether each changed projection arose from a late arrival, an unread record, displacement or loss. Do not infer a transport benefit from the replay alone.

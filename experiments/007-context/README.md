@@ -156,3 +156,7 @@ make -C experiments rerun STUDY=007-context
 Verification checks both source revisions, hashes, all trials, the report and the CSV. Rerun exports the recorded scored revision to a new directory under experiments/runs. Compare raw files, evidence.md and queries.csv exactly. The manifest captures a new time and environment. A fresh local clone reproduced those files byte for byte. This checks reproducibility on the same seeds and adds no independent observations. For the schema and an independent recount see the [archive guide](published/README.md).
 
 The [calibration archive](calibration/README.md) contains only the four reserved development streams. Both arms showed successes and failures. We kept the generator and settings unchanged. No scored seeds were excluded.
+
+## Exploratory retention follow-up
+
+[Which route should we evict?](retention.md) replays the published burst prefixes under two alternative rules. With six route slots, protecting current versions and retaining historical versions linked to more jobs recovered 36 of the 61 original losses. It also broke 34 answers that FIFO got right. [Check each cutoff](retention.csv). These results reuse the same 32 streams and hold processing progress fixed despite extra work.

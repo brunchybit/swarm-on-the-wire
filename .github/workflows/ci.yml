@@ -67,6 +67,8 @@ jobs:
         run: make -C experiments verify STUDY=006-calibration
       - name: Verify bounded context traces and query ledger
         run: make -C experiments verify STUDY=007-context
+      - name: Verify model handoffs and paired inference work offline
+        run: make -C experiments verify STUDY=008-peer-work
       - run: go test -race -count=1 ./experiments/...
 
   reproduce:

@@ -1,0 +1,223 @@
+{
+  "Plan": {
+    "Pass": 1,
+    "ID": 107,
+    "Order": [
+      "h2",
+      "udp",
+      "none"
+    ]
+  },
+  "Task": {
+    "ID": 107,
+    "Shared": [
+      "879",
+      "735",
+      "178",
+      "169",
+      "938",
+      "993",
+      "181",
+      "979",
+      "877",
+      "558",
+      "682",
+      "652",
+      "844",
+      "138",
+      "671",
+      "195"
+    ],
+    "Private": [
+      "184",
+      "811",
+      "596",
+      "545",
+      "399",
+      "444",
+      "249",
+      "724",
+      "881",
+      "214",
+      "773",
+      "613",
+      "167",
+      "931",
+      "442",
+      "820"
+    ],
+    "Key": "F",
+    "Keys": "NDG"
+  },
+  "Live": [
+    {
+      "Mode": "h2",
+      "A": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=879\nB=735\nC=178\nD=169\nE=938\nF=993\nG=181\nH=979\nI=877\nJ=558\nK=682\nL=652\nM=844\nN=138\nO=671\nP=195\nLook up F. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "993",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 16209,
+        "End": 467579917,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Private": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=184\nB=811\nC=596\nD=545\nE=399\nF=444\nG=249\nH=724\nI=881\nJ=214\nK=773\nL=613\nM=167\nN=931\nO=442\nP=820\nLook up N, D, G. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "931 545 249",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 4250,
+        "End": 660334834,
+        "In": 147,
+        "Out": 12,
+        "Cache": 0
+      },
+      "Wire": {
+        "Sent": 467608584,
+        "Arrived": 467729750,
+        "Payload": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Received": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Reused": true,
+        "Protocol": "HTTP/2.0"
+      },
+      "Poll": 660335084,
+      "Inbox": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+      "Final": [
+        {
+          "Prompt": "\u003c|im_start|\u003euser\nPeer directory result: {\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}\nReturn only the three-digit code for F. If unusable return LOOKUP.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+          "Text": "993",
+          "Stop": "eos",
+          "Error": "",
+          "Start": 660344167,
+          "End": 818987167,
+          "In": 45,
+          "Out": 4,
+          "Cache": 0
+        }
+      ]
+    },
+    {
+      "Mode": "udp",
+      "A": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=879\nB=735\nC=178\nD=169\nE=938\nF=993\nG=181\nH=979\nI=877\nJ=558\nK=682\nL=652\nM=844\nN=138\nO=671\nP=195\nLook up F. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "993",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 26334,
+        "End": 469338584,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Private": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=184\nB=811\nC=596\nD=545\nE=399\nF=444\nG=249\nH=724\nI=881\nJ=214\nK=773\nL=613\nM=167\nN=931\nO=442\nP=820\nLook up N, D, G. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "931 545 249",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 7542,
+        "End": 659546834,
+        "In": 147,
+        "Out": 12,
+        "Cache": 0
+      },
+      "Wire": {
+        "Sent": 469349375,
+        "Arrived": 469402667,
+        "Payload": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Received": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Reused": false,
+        "Protocol": "UDP"
+      },
+      "Poll": 659547084,
+      "Inbox": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+      "Final": [
+        {
+          "Prompt": "\u003c|im_start|\u003euser\nPeer directory result: {\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}\nReturn only the three-digit code for F. If unusable return LOOKUP.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+          "Text": "993",
+          "Stop": "eos",
+          "Error": "",
+          "Start": 659558334,
+          "End": 817728084,
+          "In": 45,
+          "Out": 4,
+          "Cache": 0
+        }
+      ]
+    },
+    {
+      "Mode": "none",
+      "A": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=879\nB=735\nC=178\nD=169\nE=938\nF=993\nG=181\nH=979\nI=877\nJ=558\nK=682\nL=652\nM=844\nN=138\nO=671\nP=195\nLook up F. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "993",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 24875,
+        "End": 469287500,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Private": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=184\nB=811\nC=596\nD=545\nE=399\nF=444\nG=249\nH=724\nI=881\nJ=214\nK=773\nL=613\nM=167\nN=931\nO=442\nP=820\nLook up N, D, G. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "931 545 249",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 6917,
+        "End": 657755500,
+        "In": 147,
+        "Out": 12,
+        "Cache": 0
+      },
+      "Wire": {
+        "Sent": 0,
+        "Arrived": 0,
+        "Payload": "",
+        "Received": "",
+        "Reused": false,
+        "Protocol": ""
+      },
+      "Poll": 657755958,
+      "Inbox": "",
+      "Final": [
+        {
+          "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=879\nB=735\nC=178\nD=169\nE=938\nF=993\nG=181\nH=979\nI=877\nJ=558\nK=682\nL=652\nM=844\nN=138\nO=671\nP=195\nLook up F. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+          "Text": "993",
+          "Stop": "eos",
+          "Error": "",
+          "Start": 657766958,
+          "End": 909266250,
+          "In": 143,
+          "Out": 4,
+          "Cache": 0
+        }
+      ]
+    }
+  ],
+  "Replay": [
+    {
+      "Mode": "udp",
+      "Wire": {
+        "Sent": 6042,
+        "Arrived": 34167,
+        "Payload": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Received": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Reused": false,
+        "Protocol": "UDP"
+      }
+    },
+    {
+      "Mode": "h2",
+      "Wire": {
+        "Sent": 2250,
+        "Arrived": 66041,
+        "Payload": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Received": "{\"ID\":107,\"Key\":\"F\",\"Text\":\"993\"}",
+        "Reused": true,
+        "Protocol": "HTTP/2.0"
+      }
+    }
+  ],
+  "Fixtures": null
+}

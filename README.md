@@ -1,12 +1,16 @@
 # Swarm on the Wire
 
-We started with two questions about agents. **Our answers so far cover four deterministic search workers.** The effect on LLM agents remains open.
+We measured two kinds of work on one machine. Four search workers counted values scanned. We counted the tokens two local LLM agents used to complete overlapping assignments.
 
 ## Does it matter which network protocol a swarm of agents uses to communicate?
 
 **For delivery time, yes. For search work, we saw a tie in our primary comparison.** On one machine, the median delivery time per search was 46.60 µs lower on average with UDP than with HTTP/2 over TLS. With one broadcast opportunity every third round, the workers scanned exactly the same number of values in all 60 matched pairs. The implementations also differed in encryption, buffering and dispatch. [003 results and raw rows](experiments/003-transport/published/evidence.md) · [What the timer included](experiments/003-transport/README.md#measurement-boundaries)
 
+**For two LLM agents, UDP delivered faster but its token advantage did not repeat.** Compared with persistent HTTP/2 over TLS, B used 18.38 fewer tokens per trial with UDP in the [primary run](experiments/008-peer-work/published/evidence.md). The paths tied in the [first repeat](experiments/008-peer-work/replication/evidence.md). B used 4.08 more tokens with UDP in the [second repeat](experiments/008-peer-work/replication-2/README.md). In all 31 live pairs where only one message was used, the other sender had already missed the decision before sending. [Check the timing](experiments/008-peer-work/README.md#why-faster-delivery-did-not-settle-the-transport-question)
+
 ## How much work can one agent save another by sharing what it’s learned?
+
+**One LLM agent saved its peer 19.1% of its tokens by sharing a lookup over HTTP/2.** A needed the result anyway. When it arrived before B checked its inbox, the runtime replaced a directory with a short peer record, saving 98 input tokens. Across 48 trials this happened 28 times. B saved 57.17 tokens per trial on average. Two same-host repeats yielded savings of 59.21 and 71.46. Both agents answered correctly throughout scoring. Calls and generated tokens stayed the same. B also copied all four deliberately wrong peer values in [calibration](experiments/008-peer-work/calibration/README.md). [Inspect a handoff](experiments/008-peer-work/published/README.md)
 
 **Sharing the newest known minimum saved 37.3% of the group’s scans without a zero and 57.5% with a zero.** A coordinator relayed discoveries over HTTP/2. Each row totals 20 inputs run three times. All answers matched an exhaustive search.
 
@@ -15,9 +19,9 @@ We started with two questions about agents. **Our answers so far cover four dete
 | No zero | 439,488 | 275,520 | 163,968 |
 | Zero present | 397,248 | 168,768 | 228,480 |
 
-These are group totals from an exploratory search workload. They do not tell us how many tokens one agent saved a specific peer or how much elapsed time the group saved. [001 comparison and raw rows](experiments/001-broadcasts/published/evidence.md#values-scanned) · [Check both studies](#check-a-result-or-run-it-yourself)
+These are group totals from an exploratory search workload. They do not tell us how many tokens one agent saved a specific peer or how much elapsed time the group saved. [001 comparison and raw rows](experiments/001-broadcasts/published/evidence.md#values-scanned) · [Check the studies](#check-a-result-or-run-it-yourself)
 
-**The open question** is whether sharing a discovery lets another LLM agent use fewer tokens without sacrificing correctness, and how much the choice of transport affects those savings. [How we’ll tell](docs/research-plan.md#the-remaining-question) · [Browse the experiments](experiments/README.md)
+[Browse all experiments](experiments/README.md)
 
 ## Why start with integer search?
 
@@ -89,9 +93,13 @@ In a deterministic replay of 32 streams, doubling the number of records a handle
 
 [Model and results](experiments/007-context/README.md) · [Follow a gain and a loss](experiments/007-context/published/README.md) · [Verify or repeat](experiments/007-context/README.md#verify-or-repeat)
 
+### 008 · Can a peer save inference work?
+
+[Study design and findings](experiments/008-peer-work/README.md) · [144 live trials](experiments/008-peer-work/published/evidence.md) · [First repeat](experiments/008-peer-work/replication/evidence.md) · [Second repeat](experiments/008-peer-work/replication-2/evidence.md) · [Verify or repeat](experiments/008-peer-work/README.md#verify-or-repeat)
+
 ## What remains open?
 
-Would switching transport change how much inference work one LLM agent can save another? [The proposed comparison](docs/research-plan.md#the-remaining-question) measures the value of sharing separately from the value of changing paths.
+When a peer can be wrong, how much of the saving survives verification? The two-worker lookup leaves that question open, along with the effects of larger groups, network loss and separate hosts.
 
 ## Check a result or run it yourself
 
@@ -104,6 +112,7 @@ make -C experiments summary STUDY=001-broadcasts
 make -C experiments summary STUDY=003-transport
 make -C experiments verify STUDY=001-broadcasts
 make -C experiments verify STUDY=003-transport
+make -C experiments verify STUDY=008-peer-work
 ```
 
 `summary` displays the saved results. `verify` checks the archived files and rebuilds the reports from raw observations. For example, to collect 360 new searches for the decision-timing study, run the following command from the repository root.

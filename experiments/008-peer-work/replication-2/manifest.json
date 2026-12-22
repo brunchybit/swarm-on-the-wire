@@ -1,0 +1,26 @@
+{
+  "study": "008-peer-work",
+  "stage": "scored",
+  "source_revision": "e2b693fe714e2aea809eda2a8f3218f3d497bb0d",
+  "started_utc": "2026-12-22T19:30:10Z",
+  "go": "go version go1.27.5 darwin/arm64",
+  "cpu": "Apple M5",
+  "ram_bytes": "34359738368",
+  "macOS": "27.0.1",
+  "runtime": "version: 1.1.1-dev (build 12977, commit 1579b0254)",
+  "server_sha256": "4f93ed7028b726f0df2db407d81621d939c7afff92625abd48ae1bba8f74bed6",
+  "flags": "--host 127.0.0.1 --parallel 1 --ctx-size 4096 --no-cache-prompt --cache-ram 0 --slots --threads 4",
+  "ports": [
+    18608,
+    18609
+  ],
+  "model": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "temperature": 0,
+  "seed": 6006,
+  "n_predict": 32,
+  "cache_prompt": false,
+  "timeout_seconds": 30,
+  "deadline_seconds": 10,
+  "command": "make -C experiments collect STUDY=008-peer-work"
+}

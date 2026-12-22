@@ -2,7 +2,7 @@
 
 ## The remaining question
 
-**22 December 2026 · Proposed, unmeasured.** [Our two public questions](../README.md) lead to one decision. If one LLM agent shares a discovery with a second, how much inference work does the recipient save at comparable correctness, and does changing transport alter that saving?
+**22 December 2026 · Measured in [008](../experiments/008-peer-work/README.md).** [Our two public questions](../README.md) lead to one decision. If one LLM agent shares a discovery with a second, how much inference work does the recipient save at comparable correctness, and does changing transport alter that saving?
 
 [001](../experiments/001-broadcasts/published/evidence.md) counts aggregate scans. [003](../experiments/003-transport/published/evidence.md) varies transport for deterministic workers. [004](../experiments/004-decisions/published/evidence.md) shows why a message can arrive too late to change a choice. [006](../experiments/006-calibration/README.md) times a single model with no peer. [007](../experiments/007-context/replay.md) varies simulated service capacity with delivery fixed. None observes a model-generated discovery crossing alternative network paths and changing a second model’s work.
 
@@ -34,7 +34,7 @@ Positive $S_p$ means B used fewer tokens with sharing. Positive $D$ favors UDP. 
 - Freeze a prospective protocol with a literature review, disjoint scored tasks, repeats, order, uncertainty method, worthwhile saving and correctness margin. Publish per-task records linking generation, send, receipt, prompt inclusion, B’s decision, token counts and the independent answer check.
 - Report the sharing and transport contrasts separately. If sharing saves work but both paths reach the same decision, recommend sharing on the existing path for that workload. Recommend changing paths only for a worthwhile incremental benefit at acceptable quality and delivery guarantees. Report uncertainty when the data cannot distinguish the alternatives.
 
-This is the next study’s scope. Further retention tuning, consensus, a general context engine and a playground are deferred. The earlier hypotheses and design notes below remain for historical context.
+[008](../experiments/008-peer-work/published/evidence.md) found a mean saving of 57.17 recipient tokens over HTTP/2. The [repeat](../experiments/008-peer-work/replication/evidence.md) found 59.21 and a [second local repeat](../experiments/008-peer-work/replication-2/README.md) found 71.46. Every saving came from prompt substitution. The incremental UDP advantage failed to repeat. Keep the existing path for this lookup when peer answers are trusted. The protocol above records the original decision criteria. Further retention tuning, consensus, a general context engine and a playground are deferred. The earlier hypotheses and design notes below remain for historical context.
 
 [Experiment 001](../experiments/001-broadcasts/README.md) starts with coordination. Integer search gives all policies the same decision rule and a checkable answer. The `none` control withholds intermediate observations. A separate workload is needed to test reasoning quality when observations conflict.
 

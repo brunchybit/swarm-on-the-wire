@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 run=$1
-stage=calibration
+stage=scored
 pids=""
 cleanup() {
     for pid in $pids; do
@@ -47,8 +47,8 @@ for port in 18608 18609; do
     done
     kill -0 "$pid"
 done
-"$run/peer" calibrate "$run/raw"
-"$run/peer" cal-report "$run/raw" > "$run/evidence.md"
+"$run/peer" collect "$run/raw"
+"$run/peer" "$run/raw" > "$run/evidence.md"
 cd "$run"
 printf '%s\n' '# Peer lookup' '[Protocol](../../008-peer-work/README.md)' > README.md
 shasum -a 256 revision manifest.json evidence.md raw/*.json > SHA256SUMS

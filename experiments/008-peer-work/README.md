@@ -53,3 +53,86 @@ Targeted review on 22 December 2026. Searched the ACL Anthology and PMLR for mul
 - [003](../003-transport/README.md) found identical scan counts despite faster UDP delivery. [004](../004-decisions/README.md) found only some late updates mattered. [006](../006-calibration/README.md) used one slot and had incorrect outputs even at temperature zero. These motivate a one-poll trace, two model slots, and an incorrect-message control. None of those measurements establishes peer inference savings.
 
 If sharing helps while both paths deliver the same useful information, favor reuse over a transport change on this workload. If only UDP passes the benefit and quality checks, inspect the matched timing probes before attributing any difference to delivery. If messages add overhead or propagate errors, retain independent lookup. Distinguish lack of evidence from evidence against the engineering threshold. No claims about arbitrary swarms or all protocols.
+
+## Results and interpretation · 22 December 2026
+
+**Reuse a trusted lookup on the existing path for this workload.** We found no reproducible reason to switch paths for token savings. The [calibration](calibration/README.md) passed before scoring. Both collections used [the same revision](published/revision), 24 new tasks, two passes and 48 trials per condition. The repeat used a fresh clone on the same host. We kept every trial and analyzed the collections separately.
+
+| B tokens saved per trial, mean [paired 95% interval] | [Primary](published/evidence.md) | [Local repeat](replication/evidence.md) |
+|---|---|---|
+| HTTP/2 vs none | 57.17 [51.04, 63.29] | 59.21 [53.08, 65.33] |
+| UDP vs HTTP/2 | 18.38 [6.12, 30.62] | 0.00 [−8.17, 8.17] |
+| UDP vs none, descriptive | 75.54 [63.29, 87.79] | 59.21 [53.08, 65.33] |
+
+Both agents answered correctly by deadline on all 144 trials in each run. The observed paired quality differences and their intervals were zero. A ceiling on an easy task leaves uncertainty about less reliable agents. B copied the wrong value in [all four deliberate corruptions](calibration/evidence.md). The runtime checks the message shape and identity. It cannot tell whether the peer is right.
+
+### Where the work went
+
+Every timely peer answer replaced a 143-token directory prompt with 45 tokens, saving 98 prompt tokens on scored tasks. Late answers saved zero. The model never requested fallback. B made 96 calls and generated 576 tokens per condition. A consumed 7,056 tokens per condition regardless of sharing.
+
+In the primary collection, B used 14,400 tokens alone, 11,656 with HTTP/2 and 10,774 with UDP. HTTP/2 saved 2,744 tokens, or 19.1% of B's usage and 12.8% of the pair's 21,456-token baseline. B's mean finish time went from 828 ms to 775 ms with HTTP/2 and 758 ms with UDP. The repeat means were 837, 778 and 779 ms respectively. Timing comparisons are descriptive. These counts do not measure compute, energy or billed cost. Creating A solely to help B would cost more tokens than it saved.
+
+Both paths delivered in time on all 24 three-key trials per run. On the 24 single-key trials HTTP/2 and UDP were used 4 and 13 times in the primary collection and 5 times each in the repeat. The longer private assignment gave B more time to hear from A. The saving depends on that task mix and the explicit prompt policy.
+
+### Why faster delivery did not settle the transport question
+
+UDP had lower observed live delivery times at the median (51.75 vs 104.54 µs, then 51.50 vs 116.04 µs). Reports use the lower middle observation for even samples. All packets arrived. The primary interval crossed our 10-token threshold and the repeat's upper endpoint fell below it. That leaves the primary comparison unresolved and the repeat against a worthwhile UDP gain.
+
+A retrospective check explains why the live difference is hard to attribute. Across the 11 primary and eight repeat bundles where inclusion differed, the losing path **sent after B polled** every time. Even instantaneous delivery at that send time would miss. [Follow a win in each direction](published/README.md). To check that observation, run the following in each archive directory. The output lists every split bundle with the unused path and its positive send delay in nanoseconds.
+
+```sh
+jq -c 'select(([.Live[] | select(.Inbox!="")] | length)==1)
+  | .Live[] | select(.Mode!="none" and .Inbox=="")
+  | [input_filename,.Mode,.Wire.Sent-.Poll]' raw/0*.json
+```
+
+With identical bytes and the HTTP/2 time budget fixed, only one probe pair per collection split, both favoring UDP ([primary](published/raw/037.json), [repeat](replication/raw/014.json)). Neither split coincided with a live difference. Probes ran later and cannot recover an unobserved live outcome. Both workers run in one Go process using separate local inference processes sharing hardware. UDP reads immediately after the write in the sending goroutine. HTTP/2 uses TLS and a server handler. These paths include dispatch differences. We cannot isolate the cost of reliability or predict behavior across hosts or under loss.
+
+### Relation to prior evidence
+
+Like [003](../003-transport/published/evidence.md), faster UDP delivery did not give a consistent work advantage. Unlike the 60 tied primary search pairs there, individual live decisions differed here. The poll boundary in [004](../004-decisions/README.md) helps explain why. [006](../006-calibration/README.md) showed errors on a different scheduling task. Perfect live lookup accuracy here gives no assurance for that setting.
+
+The [review above](#5-what-would-this-change) motivated the quality check and separate token counts. Du et al. studied answer revision through debate. Our workers had no opportunity to improve on unaided accuracy and propagated bad inputs in calibration. Wang et al. reported savings in both input and generation when pruning collaboration. Here we kept both workers and saved only input by adding a message. Different tasks, models and interventions preclude a numerical comparison. This extends our controls to one real model-to-model handoff. It leaves open whether uncertain discoveries are worth verifying and how often a larger swarm would have useful work in common.
+
+## Verify or repeat
+
+From the repository root in a full clone, use Go 1.22+, Make, a POSIX shell and shasum or sha256sum. The tests open loopback sockets. Offline review needs no weights or external service.
+
+```sh
+make -C experiments summary STUDY=008-peer-work
+make -C experiments verify STUDY=008-peer-work
+make -s -C experiments report STUDY=008-peer-work | diff -u experiments/008-peer-work/published/evidence.md -
+```
+
+Verification checks source ancestry, file hashes and exact regeneration of all three reports. [The evaluator](report.go) regenerates tasks and order, checks the packet against A's output, reconstructs the inbox at the poll and verifies B's prompts and fallback sequence. It grades both workers against the generated directories and recomputes the paired intervals. Token counts and timestamps are recorded observations. Checksums and replay cannot independently measure the original clock or prove what the server charged.
+
+For example, to recalculate B's usage by path directly from the raw files with jq, run this from the root. Switch to `replication` to inspect the repeat.
+
+```sh
+jq -s '[.[].Live[]] | group_by(.Mode) | map({
+  path: .[0].Mode, trials: length,
+  calls: ([.[] | .Private, .Final[]] | length),
+  tokens: ([.[] | .Private, .Final[] | .In + .Out] | add)
+})' experiments/008-peer-work/published/raw/0*.json
+```
+
+### Live collection on Apple silicon
+
+The [manifest](published/manifest.json) records the host, model, runtime and command. Use macOS with jq, curl, tar, shasum and free local ports 18608 and 18609. The following downloads the pinned runtime and multi-gigabyte weights into the study cache. Skip downloads if already installed. The runner checks the binary and weights on each launch.
+
+```sh
+set -e
+base="$HOME/.cache/swarm-on-the-wire"
+rt="$base/b12977"
+file=llama-b12977-bin-macos-arm64.tar.gz
+mkdir -p "$rt"
+curl -fsSL --retry 2 "https://github.com/ggml-org/llama.cpp/releases/download/b12977/$file" -o "$rt/$file"
+echo "3eca6041c3a4e1a42c56136c34b88c55f5dc52028b8947f3e688548de1d7b1c9  $rt/$file" | shasum -a 256 -c -
+tar -xzf "$rt/$file" -C "$rt"
+manifest=experiments/008-peer-work/published/manifest.json
+url=$(jq -r .model "$manifest")
+curl -fsSL --retry 2 "$url" -o "$base/${url##*/}"
+echo "$(jq -r .sha256 "$manifest")  $base/${url##*/}" | shasum -a 256 -c -
+```
+
+Run the pinned scored revision with `env PATH="/usr/bin:$PATH" caffeinate -i make -C experiments rerun STUDY=008-peer-work`. To repeat the excluded calibration separately, use a clean checkout of the commit in [calibration/revision](calibration/revision) and replace `rerun` with `collect`. Both print a new path under `experiments/runs/`. Compare coverage, correctness, usage, inbox decisions and time in that order. Task inputs and schedule must match. Timing, inclusion, model outputs and savings can vary even on the same machine. Keep each run separate.

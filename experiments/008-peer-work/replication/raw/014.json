@@ -1,0 +1,223 @@
+{
+  "Plan": {
+    "Pass": 1,
+    "ID": 122,
+    "Order": [
+      "none",
+      "udp",
+      "h2"
+    ]
+  },
+  "Task": {
+    "ID": 122,
+    "Shared": [
+      "423",
+      "370",
+      "278",
+      "695",
+      "120",
+      "206",
+      "935",
+      "989",
+      "362",
+      "802",
+      "809",
+      "657",
+      "646",
+      "303",
+      "710",
+      "841"
+    ],
+    "Private": [
+      "321",
+      "472",
+      "870",
+      "565",
+      "646",
+      "818",
+      "201",
+      "308",
+      "544",
+      "340",
+      "462",
+      "908",
+      "318",
+      "943",
+      "802",
+      "260"
+    ],
+    "Key": "I",
+    "Keys": "C"
+  },
+  "Live": [
+    {
+      "Mode": "none",
+      "A": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=423\nB=370\nC=278\nD=695\nE=120\nF=206\nG=935\nH=989\nI=362\nJ=802\nK=809\nL=657\nM=646\nN=303\nO=710\nP=841\nLook up I. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "362",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 39833,
+        "End": 482679708,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Private": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=321\nB=472\nC=870\nD=565\nE=646\nF=818\nG=201\nH=308\nI=544\nJ=340\nK=462\nL=908\nM=318\nN=943\nO=802\nP=260\nLook up C. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "870",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 5792,
+        "End": 482204000,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Wire": {
+        "Sent": 0,
+        "Arrived": 0,
+        "Payload": "",
+        "Received": "",
+        "Reused": false,
+        "Protocol": ""
+      },
+      "Poll": 482204417,
+      "Inbox": "",
+      "Final": [
+        {
+          "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=423\nB=370\nC=278\nD=695\nE=120\nF=206\nG=935\nH=989\nI=362\nJ=802\nK=809\nL=657\nM=646\nN=303\nO=710\nP=841\nLook up I. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+          "Text": "362",
+          "Stop": "eos",
+          "Error": "",
+          "Start": 482228250,
+          "End": 735409208,
+          "In": 143,
+          "Out": 4,
+          "Cache": 0
+        }
+      ]
+    },
+    {
+      "Mode": "udp",
+      "A": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=423\nB=370\nC=278\nD=695\nE=120\nF=206\nG=935\nH=989\nI=362\nJ=802\nK=809\nL=657\nM=646\nN=303\nO=710\nP=841\nLook up I. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "362",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 39166,
+        "End": 482253416,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Private": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=321\nB=472\nC=870\nD=565\nE=646\nF=818\nG=201\nH=308\nI=544\nJ=340\nK=462\nL=908\nM=318\nN=943\nO=802\nP=260\nLook up C. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "870",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 9458,
+        "End": 482253750,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Wire": {
+        "Sent": 482264875,
+        "Arrived": 482302833,
+        "Payload": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Received": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Reused": false,
+        "Protocol": "UDP"
+      },
+      "Poll": 482254083,
+      "Inbox": "",
+      "Final": [
+        {
+          "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=423\nB=370\nC=278\nD=695\nE=120\nF=206\nG=935\nH=989\nI=362\nJ=802\nK=809\nL=657\nM=646\nN=303\nO=710\nP=841\nLook up I. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+          "Text": "362",
+          "Stop": "eos",
+          "Error": "",
+          "Start": 482265125,
+          "End": 736613833,
+          "In": 143,
+          "Out": 4,
+          "Cache": 0
+        }
+      ]
+    },
+    {
+      "Mode": "h2",
+      "A": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=423\nB=370\nC=278\nD=695\nE=120\nF=206\nG=935\nH=989\nI=362\nJ=802\nK=809\nL=657\nM=646\nN=303\nO=710\nP=841\nLook up I. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "362",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 24834,
+        "End": 513460000,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Private": {
+        "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=321\nB=472\nC=870\nD=565\nE=646\nF=818\nG=201\nH=308\nI=544\nJ=340\nK=462\nL=908\nM=318\nN=943\nO=802\nP=260\nLook up C. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+        "Text": "870",
+        "Stop": "eos",
+        "Error": "",
+        "Start": 6084,
+        "End": 513510959,
+        "In": 143,
+        "Out": 4,
+        "Cache": 0
+      },
+      "Wire": {
+        "Sent": 513473750,
+        "Arrived": 513567875,
+        "Payload": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Received": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Reused": true,
+        "Protocol": "HTTP/2.0"
+      },
+      "Poll": 513511250,
+      "Inbox": "",
+      "Final": [
+        {
+          "Prompt": "\u003c|im_start|\u003euser\nRead this directory. Each letter maps to one three-digit code.\nA=423\nB=370\nC=278\nD=695\nE=120\nF=206\nG=935\nH=989\nI=362\nJ=802\nK=809\nL=657\nM=646\nN=303\nO=710\nP=841\nLook up I. Return only the code(s) in that order, separated by single spaces if more than one. No explanation.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+          "Text": "362",
+          "Stop": "eos",
+          "Error": "",
+          "Start": 513523125,
+          "End": 770727042,
+          "In": 143,
+          "Out": 4,
+          "Cache": 0
+        }
+      ]
+    }
+  ],
+  "Replay": [
+    {
+      "Mode": "h2",
+      "Wire": {
+        "Sent": 4000,
+        "Arrived": 56375,
+        "Payload": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Received": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Reused": true,
+        "Protocol": "HTTP/2.0"
+      }
+    },
+    {
+      "Mode": "udp",
+      "Wire": {
+        "Sent": 1792,
+        "Arrived": 26959,
+        "Payload": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Received": "{\"ID\":122,\"Key\":\"I\",\"Text\":\"362\"}",
+        "Reused": false,
+        "Protocol": "UDP"
+      }
+    }
+  ],
+  "Fixtures": null
+}

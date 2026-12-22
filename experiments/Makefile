@@ -41,7 +41,7 @@ historical: verify
 .PHONY: observe replay check-viewer
 observe replay: check-viewer
 check-viewer:
-	@test "$$STUDY" = 006-calibration || { echo 'Only 006-calibration records model turns.' >&2; exit 1; }
+	@test "$$STUDY" = 006-calibration || { echo 'Only 006-calibration supports this viewer.' >&2; exit 1; }
 
 observe:
 	@cd .. && sh experiments/006-calibration/measure.sh --observe

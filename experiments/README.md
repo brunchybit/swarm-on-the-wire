@@ -11,10 +11,13 @@ Each completed study has a question, a protocol, raw observations and a report y
 | [005 · Does recipient feedback pay for itself?](005-selective/README.md) | Deterministic payload model | [400 searches](005-selective/published/evidence.md) | [Fresh clone](005-selective/replication/README.md) |
 | [006 · Inference calibration](006-calibration/README.md) | Exploratory pilot | [25 requests](006-calibration/published/evidence.md) | [Fresh clone](006-calibration/replication/evidence.md) |
 | [007 · Context composition](007-context/README.md) | Controlled replay | [32 streams](007-context/published/evidence.md) · [Query ledger](007-context/published/queries.csv) | [Exact replay check](007-context/README.md#verify-or-repeat) |
+| [008 · Does sharing save peer inference work?](008-peer-work/README.md) | Two local LLM agents | [144 trials](008-peer-work/published/evidence.md) · [Excluded calibration](008-peer-work/calibration/README.md) | [Fresh clone](008-peer-work/replication/evidence.md) |
 
 **What does 001 control for?** The same synthetic integer search runs under every policy. Compare a policy with `none` to measure the value of sharing intermediate discoveries. Compare `latest` with `fifo` to study queue management while holding HTTP/2 fixed. The [study design](001-broadcasts/README.md#design) explains the limits of each comparison.
 
 ## Select a study
+
+Use `make -C experiments summary STUDY=008-peer-work` to compare recipient work. Use `verify` to rebuild all three reports offline. [Follow a message](008-peer-work/published/README.md) or [run the local models](008-peer-work/README.md#live-collection-on-apple-silicon).
 
 Use `make -C experiments summary STUDY=007-context` for the burst comparison. Use `verify` for both the excluded calibration and scored evidence, or `rerun` for an exact replay. [Follow an eviction](007-context/published/README.md).
 

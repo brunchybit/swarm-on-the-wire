@@ -1,10 +1,23 @@
 # Swarm on the Wire
 
-**If a message reaches another agent sooner, does the group finish with less work?**
+We started with two questions about agents. **Our answers so far cover four deterministic search workers.** The effect on LLM agents remains open.
 
-We [compared UDP with HTTP/2 over TLS](experiments/003-transport/README.md) on the same search inputs. UDP had the shorter delivery time on our primary measure. Yet **workers scanned the same number of values in all 60 matched pairs** at the three-round interval. So we looked at what happened between receiving an update and deciding what to do next.
+## Does it matter which network protocol a swarm of agents uses to communicate?
 
-[Follow one decision](experiments/004-decisions/published/README.md) · [Browse the experiments](experiments/README.md) · [Read the research plan](docs/research-plan.md)
+**For delivery time, yes. For search work, we saw a tie in our primary comparison.** On one machine, the median delivery time per search was 46.60 µs lower on average with UDP than with HTTP/2 over TLS. With one broadcast opportunity every third round, the workers scanned exactly the same number of values in all 60 matched pairs. The implementations also differed in encryption, buffering and dispatch. [003 results and raw rows](experiments/003-transport/published/evidence.md) · [What the timer included](experiments/003-transport/README.md#measurement-boundaries)
+
+## How much work can one agent save another by sharing what it’s learned?
+
+**Sharing the newest known minimum saved 37.3% of the group’s scans without a zero and 57.5% with a zero.** A coordinator relayed discoveries over HTTP/2. Each row totals 20 inputs run three times. All answers matched an exhaustive search.
+
+| Search input | Values scanned without sharing | With latest-only sharing | Fewer values scanned |
+| --- | ---: | ---: | ---: |
+| No zero | 439,488 | 275,520 | 163,968 |
+| Zero present | 397,248 | 168,768 | 228,480 |
+
+These are group totals from an exploratory search workload. They do not tell us how many tokens one agent saved a specific peer or how much elapsed time the group saved. [001 comparison and raw rows](experiments/001-broadcasts/published/evidence.md#values-scanned) · [Check both studies](#check-a-result-or-run-it-yourself)
+
+**The open question** is whether sharing a discovery lets another LLM agent use fewer tokens without sacrificing correctness, and how much the choice of transport affects those savings. [How we’ll tell](docs/research-plan.md#the-remaining-question) · [Browse the experiments](experiments/README.md)
 
 ## Why start with integer search?
 
@@ -70,9 +83,15 @@ Before testing when to interrupt a model, we measured the time available to inte
 
 [Watch a response](experiments/006-calibration/README.md#watch-the-model) with `make -C experiments replay REQUEST=4 SPEED=0.25` offline, or `make -C experiments observe` with the local model installed.
 
+### 007 · Does faster context composition preserve more of what matters?
+
+In a deterministic replay of 32 streams, doubling the number of records a handler could apply per tick raised historical evidence recovery from 200 to 404 of 1,024 questions during bursts. The gain came from queries about the newest job. For older jobs, 56 answers improved and 61 got worse as needed route versions were evicted. Under steady arrivals the rates tied.
+
+[Model and results](experiments/007-context/README.md) · [Follow a gain and a loss](experiments/007-context/published/README.md) · [Verify or repeat](experiments/007-context/README.md#verify-or-repeat)
+
 ## What remains open?
 
-Our search coordinator could return the correct minimum even if the workers never agreed. Can peers with different evidence reach a correct, stable agreement sooner when they receive new information in time for their next model request? [Why we returned to the swarm](docs/research-plan.md#why-we-returned-to-the-swarm) explains why we closed 006 as calibration and proposed this question for 007.
+Would switching transport change how much inference work one LLM agent can save another? [The proposed comparison](docs/research-plan.md#the-remaining-question) measures the value of sharing separately from the value of changing paths.
 
 ## Check a result or run it yourself
 
@@ -81,11 +100,13 @@ Start with a full Git clone on Linux or macOS. You’ll need Go 1.22+, Make, a P
 ```sh
 git clone https://github.com/brunchybit/swarm-on-the-wire.git
 cd swarm-on-the-wire
-make -C experiments summary STUDY=004-decisions
-make -C experiments verify STUDY=004-decisions
+make -C experiments summary STUDY=001-broadcasts
+make -C experiments summary STUDY=003-transport
+make -C experiments verify STUDY=001-broadcasts
+make -C experiments verify STUDY=003-transport
 ```
 
-`summary` displays the saved results. `verify` checks the archived files and rebuilds the reports from raw observations. Use the recorded source commit to collect 360 new searches.
+`summary` displays the saved results. `verify` checks the archived files and rebuilds the reports from raw observations. For example, to collect 360 new searches for the decision-timing study, run the following command from the repository root.
 
 ```sh
 make -C experiments rerun STUDY=004-decisions
@@ -93,7 +114,7 @@ make -C experiments rerun STUDY=004-decisions
 
 Open the new `experiments/runs/<run-id>/evidence.md` alongside the [original report](experiments/004-decisions/published/evidence.md). Check the answers and coverage first, then compare the timing and scan counts. Scheduling can change both even with identical inputs.
 
-Substitute `005-selective`, `003-transport`, `002-cadence` or `001-broadcasts` for the study name. Omitting `STUDY` selects 001. The [experiment guide](experiments/README.md) explains the raw files, replications and report commands.
+Substitute `007-context`, `005-selective`, `003-transport`, `002-cadence` or `001-broadcasts` for the study name. Omitting `STUDY` selects 001. The [experiment guide](experiments/README.md) explains the raw files, replications and report commands.
 
 ## Branches, commits and evidence
 

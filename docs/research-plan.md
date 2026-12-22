@@ -1,10 +1,44 @@
 # Swarm on the Wire research plan
 
-**Research question.** How does communication affect the efficiency and collective reasoning of autonomous agents?
+## The remaining question
 
-[Why we returned to the swarm](#why-we-returned-to-the-swarm) records the decision to close 006 as calibration and study how peers reach agreement in 007.
+**22 December 2026 · Proposed, unmeasured.** [Our two public questions](../README.md) lead to one decision. If one LLM agent shares a discovery with a second, how much inference work does the recipient save at comparable correctness, and does changing transport alter that saving?
+
+[001](../experiments/001-broadcasts/published/evidence.md) counts aggregate scans. [003](../experiments/003-transport/published/evidence.md) varies transport for deterministic workers. [004](../experiments/004-decisions/published/evidence.md) shows why a message can arrive too late to change a choice. [006](../experiments/006-calibration/README.md) times a single model with no peer. [007](../experiments/007-context/replay.md) varies simulated service capacity with delivery fixed. None observes a model-generated discovery crossing alternative network paths and changing a second model’s work.
+
+### One comparison to settle both questions
+
+Give A and B overlapping work with independently checkable answers. For example, both need the same intermediate result for different final answers. A has its own reason to compute it. B has independent work to do before deciding whether to solve that subproblem. A sends its actual result, including any mistakes. B can reuse it, verify it, or redo the work. No coordinator supplies a solution or tells B to skip a request.
+
+| Matched condition | What changes | What it measures |
+| --- | --- | --- |
+| No sharing | A still does its work. Withhold its message from B. | Baseline recipient effort and accuracy |
+| Sharing over persistent HTTP/2 with TLS | Deliver A’s discovery to B. | Value of sharing on the reference path |
+| Sharing over UDP | Change the path while preserving the application message and consumption rule. | Incremental effect of the transport implementation |
+
+Keep the task, model settings, resource limits, decision schedule and deadline matched. B checks its inbox before the same decision in every arm. Never hold B back to manufacture a timely arrival. Record A’s output bytes and release time. Use matched replay of actual sender outputs to isolate transport if live A calls vary, and report replay separately from live two-agent trials. Keep lost, late, duplicate and incorrect messages visible. Account for differences in delivery guarantees and encryption.
+
+Let $W_B$ count all tokens processed for B’s task, including input, output, peer context, verification and retries. Report input and generated tokens separately. Input and generated tokens can have different compute costs. For each task and path $p$, define
+
+$$
+S_p = W_B(\mathrm{no\ sharing}) - W_B(p)
+\qquad
+D = S_{\mathrm{UDP}} - S_{\mathrm{HTTP/2}}.
+$$
+
+Positive $S_p$ means B used fewer tokens with sharing. Positive $D$ favors UDP. Compare paired tasks, including failures. Report correctness by deadline, requests, elapsed time and both agents’ combined usage alongside those differences. A timeout or an incorrect shortcut can consume fewer tokens. Require a prespecified correctness margin before calling a reduction a saving. Flag missing token accounting explicitly.
+
+### What would close the question?
+
+- First demonstrate on separate calibration tasks that B can solve the task alone and that receiving a valid discovery before the decision can change B’s work. Include irrelevant or incorrect messages. If B cannot use the discovery, revise the task before benchmarking transport.
+- Freeze a prospective protocol with a literature review, disjoint scored tasks, repeats, order, uncertainty method, worthwhile saving and correctness margin. Publish per-task records linking generation, send, receipt, prompt inclusion, B’s decision, token counts and the independent answer check.
+- Report the sharing and transport contrasts separately. If sharing saves work but both paths reach the same decision, recommend sharing on the existing path for that workload. Recommend changing paths only for a worthwhile incremental benefit at acceptable quality and delivery guarantees. Report uncertainty when the data cannot distinguish the alternatives.
+
+This is the next study’s scope. Further retention tuning, consensus, a general context engine and a playground are deferred. The earlier hypotheses and design notes below remain for historical context.
 
 [Experiment 001](../experiments/001-broadcasts/README.md) starts with coordination. Integer search gives all policies the same decision rule and a checkable answer. The `none` control withholds intermediate observations. A separate workload is needed to test reasoning quality when observations conflict.
+
+## Original motivation
 
 Imagine an agent reporting its confidence in a hypothesis every 50 milliseconds.
 
@@ -78,7 +112,7 @@ A full mesh of 100 agents sending each peer one update produces 9,900 directed m
 
 ## Experimental roadmap
 
-The pilot runner accepts 1 to 64 workers. The five published studies use four workers each. Larger populations and the benchmark suite below are planned.
+**Historical roadmap.** Studies 001–005 used four workers. The [remaining question](#the-remaining-question) takes priority over the broader benchmarks below.
 
 1. **Measure messaging overhead.** Replay fixed payloads without inference. Measure sustained throughput, median and p95/p99/p99.9 latency, CPU, memory, bytes on the wire, and loss. Measure connection setup separately from steady state.
 2. **Run the distributed search.** Start with a single-worker reference and scale through 5, 10, 25, 50, 100, 500, and 1,000 workers. Simulate decision delays of 0, 1, 10, 100, 500, and 2,000 ms. Locate where communication starts to affect useful throughput.
@@ -177,40 +211,26 @@ Before any confirmatory run, commit the [five-question protocol](../experiments/
 
 ## Why we returned to the swarm
 
-**Research decision · 17 December 2026.** We’re closing [006](../experiments/006-calibration/README.md) as inference calibration. We’re setting aside the proposed finish-versus-restart comparison. Our next question is whether agents reach **correct consensus** sooner when they can use one another’s observations earlier.
+**Research direction · 17 December 2026.** Keep [006](../experiments/006-calibration/README.md) as inference calibration. We are setting aside interruption and peer agreement to study what the workers can assemble **before** a request. The [007 design](../experiments/007-context/README.md) separates context that changes continuously from the bounded view a consumer receives.
 
-### How we got here
+### What the workers already shared
 
-We started by asking what a swarm might gain from moving communication off HTTP. To get a checkable answer, we gave four workers a shared objective and put a coordinator in charge of collecting their discoveries. That decision shaped what we could learn.
+In [001](../experiments/001-broadcasts/README.md), each worker updated a local minimum and could learn a better bound from others. A minimum is unusually easy to compose. Two discoveries can arrive in either order. Applying the same discovery twice is harmless. The smaller value preserves what a worker needs for pruning.
 
-In [003](../experiments/003-transport/README.md#results), UDP had a shorter delivery time on the primary measure, yet scan counts tied in all 60 matched pairs. In [004](../experiments/004-decisions/README.md#results-and-interpretation), delaying access to an already decoded update sometimes changed a worker’s next choice. In [005](../experiments/005-selective/README.md#results-and-interpretation), we asked how much it would cost the sender to identify those opportunities. Throughout, the [search coordinator](../search.go) or [simulated sender](../selective.go) knew the best reported value. The workers could finish with different local beliefs and the system could still return the right answer. We never required agreement.
-
-When we introduced a language model, [one response](../experiments/006-calibration/published/raw/requests.jsonl#L5) made supervision tempting. The proposed schedule was `[2, 1, 3, 2]`. Each meeting used an allowed slot, but A and D both occupied slot 2. A verifier with the full rules could spot that conflict. We started asking whether it should interrupt the model.
-
-That would change who makes the decision. If a supervisor can see everyone’s evidence and order a revision, faster communication might help it correct a worker sooner. Even a successful intervention would leave us unable to tell whether peers could reach agreement themselves. We still want to study that distinction. We’re starting with peers.
+A historical question changes that logic. If a job ran under a previous routing rule, the latest rule can be both correct for new jobs and wrong for explaining this one. A worker recording jobs and another recording routes must preserve a link between the observations. They may learn which job matters long after the route changes.
 
 ### What 006 established
 
-One model answered six scheduling prompts three times each. Four prompts always passed and two always failed, including in the [fresh checkout](../experiments/006-calibration/replication/evidence.md). The [first collection](../experiments/006-calibration/published/evidence.md) showed a median 292.64 ms between first visible text and completion. The six separate close probes had a median 98.33 ms between requesting closure and observing an idle slot.
+A [local calibration](../experiments/006-calibration/published/evidence.md) measured 390.83 ms median stream completion. A [separate checkout](../experiments/006-calibration/replication/evidence.md) measured 375.64 ms. Four of six prompts consistently yielded valid schedules. Those timings describe one model and workload. They cannot set a universal aggregation window or show that a better projection improves model reasoning.
 
-Those observations tell us where to look for an opportunity to intervene. They do not tell us whether restarting helps, whether a supervisor is necessary or how quickly four peers will agree. The errors also illustrate why agreement needs a separate correctness check. Four identical copies of the wrong schedule would be unanimous.
+### A question with a checkable answer
 
-### Proposed 007 · When can peers use new evidence?
+Hold the source history, query times and storage limits fixed. Vary how quickly a recipient can apply the observations. Compare its projected records against an independent history at each cutoff. Earlier application can complete a useful join. It can also displace older evidence. Check both outcomes before asking whether a different transport changes what the recipient can use.
 
-Give four agents separate contexts and different verified constraints on the same scheduling problem. Each agent proposes and revises its own schedule. Peers exchange facts first. Save proposed solutions, confidence and persuasion for a later study so that copying a peer’s answer cannot explain the first result.
+[007 model and worked examples](../experiments/007-context/README.md) · [Evidence from prior work](../experiments/007-context/literature.md)
 
-The harness assigns inputs, delivers messages according to the chosen policy and records proposals. An offline checker can see every constraint. It never sends a correction, chooses a winner, forces a restart or stops a trial when it sees agreement. Continuing to a fixed horizon lets us observe whether agreement lasts.
+### What survived the cutoff
 
-Compare isolation with two sharing conditions. In both, send the same facts to the same peers over the same transport. Make a received fact available at the next model request in one condition and defer it by a fixed number of turns in the other. Keep model settings, topology and budgets matched. Record when a peer sends a fact, when it arrives, which prompt first includes it and when the recipient next revises its proposal. A fact entering an inbox does not establish that the model used it. This first comparison changes prompt timing at request boundaries. Editing an active generation remains a separate question.
+[007A](../experiments/007-context/README.md#results-of-controlled-replay) found that doubling service capacity helped historical queries overall during bursts. [The age split](../experiments/007-context/published/README.md#recount-every-pair) shows why we should track whose history survives. The newest job accounted for the gain. All 61 losses involved an older job whose route was evicted sooner.
 
-Score agreement and correctness independently. Peers can agree on an invalid schedule or disagree while each holds a valid one. Record both outcomes, missing answers and failures to converge. Compare stable correct agreement by a deadline across all tasks. If we also report time to agreement, retain trials that never reach it. Isolation helps reveal how often the same model produces similar answers without communication.
-
-Earlier access might help peers eliminate incompatible proposals. It might also leave the result unchanged if peers receive the fact in time for the same decision under both policies. Faster agreement accompanied by more wrong answers would count against using speed alone as the objective.
-
-### How this gets us back to networking
-
-[Du et al., ICML 2024](https://proceedings.mlr.press/v235/du24e.html) studied multiple rounds of model debate. [Cui et al., Findings of ACL 2026](https://aclanthology.org/2026.findings-acl.1600/) describe how peer influence can propagate errors. These studies motivate tracking incorrect agreement. Our proposed fact-sharing comparison cannot establish how persuasive peer conclusions would be.
-
-If earlier context changes outcomes, the next transport question is whether delivery differences actually move facts across those prompt boundaries. If they rarely do, changing protocols may have little effect under that workload. The [original throughput hypothesis](#hypothesis) remains open.
-
-This is a direction for 007. Before implementation, complete the [study protocol](../experiments/CONTRIBUTING.md), including the literature review, new tasks, message schedule, inference concurrency, definition of stable agreement, deadline, budgets and decision rule. Keep the 006 prompts and their relabelings out of the study.
+The replay fixed delivery. This follow-up is deferred. Before comparing real transports, specify a mapping from logical ticks to measured time on disjoint calibration streams. Verify the ability to sustain the offered rate. Match service capacity and memory, report actual delivery and overflow, and retain a no-loss control. Track whether each changed projection arose from a late arrival, an unread record, displacement or loss. Do not infer a transport benefit from the replay alone.

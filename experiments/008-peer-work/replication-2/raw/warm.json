@@ -1,0 +1,24 @@
+[
+  {
+    "Prompt": "\u003c|im_start|\u003euser\nReturn only 123.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+    "Text": "123",
+    "Stop": "eos",
+    "Error": "",
+    "Start": 299458,
+    "End": 140110458,
+    "In": 15,
+    "Out": 4,
+    "Cache": 0
+  },
+  {
+    "Prompt": "\u003c|im_start|\u003euser\nReturn only 123.\u003c|im_end|\u003e\n\u003c|im_start|\u003eassistant\n",
+    "Text": "123",
+    "Stop": "eos",
+    "Error": "",
+    "Start": 11083,
+    "End": 118832125,
+    "In": 15,
+    "Out": 4,
+    "Cache": 0
+  }
+]

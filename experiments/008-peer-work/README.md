@@ -94,6 +94,12 @@ Like [003](../003-transport/published/evidence.md), faster UDP delivery did not 
 
 The [review above](#5-what-would-this-change) motivated the quality check and separate token counts. Du et al. studied answer revision through debate. Our workers had no opportunity to improve on unaided accuracy and propagated bad inputs in calibration. Wang et al. reported savings in both input and generation when pruning collaboration. Here we kept both workers and saved only input by adding a message. Different tasks, models and interventions preclude a numerical comparison. This extends our controls to one real model-to-model handoff. It leaves open whether uncertain discoveries are worth verifying and how often a larger swarm would have useful work in common.
 
+### Additional same-host repeat · 22 December 2026
+
+The [third scored collection](replication-2/README.md) used the same pinned source and tasks with a different Go version. We retained the original two analyses above and evaluated this extra run separately. [All 144 trials](replication-2/evidence.md) were correct by deadline. HTTP/2 sharing saved B 71.46 tokens per trial [61.25, 81.67]. UDP saved 67.38 [57.17, 79.62] relative to no sharing. The UDP advantage over HTTP/2 changed sign to −4.08 [−20.42, 12.25]. That interval includes both zero and the 10-token threshold, so the comparison remains unresolved.
+
+UDP again had lower median delivery time (55.12 vs 113.08 µs). In all 12 new live disagreements, the unused message was sent after the poll. That makes 31 of 31 across the three runs (11 + 8 + 12). Run the timing check above in `replication-2` as well. Only [one replay pair](replication-2/raw/034.json) split. The reversal reinforces our decision to keep the existing path for this workload. It does not establish an HTTP/2 advantage.
+
 ## Verify or repeat
 
 From the repository root in a full clone, use Go 1.22+, Make, a POSIX shell and shasum or sha256sum. The tests open loopback sockets. Offline review needs no weights or external service.
@@ -104,9 +110,9 @@ make -C experiments verify STUDY=008-peer-work
 make -s -C experiments report STUDY=008-peer-work | diff -u experiments/008-peer-work/published/evidence.md -
 ```
 
-Verification checks source ancestry, file hashes and exact regeneration of all three reports. [The evaluator](report.go) regenerates tasks and order, checks the packet against A's output, reconstructs the inbox at the poll and verifies B's prompts and fallback sequence. It grades both workers against the generated directories and recomputes the paired intervals. Token counts and timestamps are recorded observations. Checksums and replay cannot independently measure the original clock or prove what the server charged.
+Verification checks source ancestry, file hashes and exact regeneration of all four reports. [The evaluator](report.go) regenerates tasks and order, checks the packet against A's output, reconstructs the inbox at the poll and verifies B's prompts and fallback sequence. It grades both workers against the generated directories and recomputes the paired intervals. Token counts and timestamps are recorded observations. Checksums and replay cannot independently measure the original clock or prove what the server charged.
 
-For example, to recalculate B's usage by path directly from the raw files with jq, run this from the root. Switch to `replication` to inspect the repeat.
+For example, to recalculate B's usage by path directly from the raw files with jq, run this from the root. Switch to `replication` or `replication-2` to inspect either repeat.
 
 ```sh
 jq -s '[.[].Live[]] | group_by(.Mode) | map({

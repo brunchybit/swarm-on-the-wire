@@ -6,11 +6,11 @@ We measured two kinds of work on one machine. Four search workers counted values
 
 **For delivery time, yes. For search work, we saw a tie in our primary comparison.** On one machine, the median delivery time per search was 46.60 µs lower on average with UDP than with HTTP/2 over TLS. With one broadcast opportunity every third round, the workers scanned exactly the same number of values in all 60 matched pairs. The implementations also differed in encryption, buffering and dispatch. [003 results and raw rows](experiments/003-transport/published/evidence.md) · [What the timer included](experiments/003-transport/README.md#measurement-boundaries)
 
-**For two LLM agents, UDP delivered faster but its token advantage did not repeat.** Compared with persistent HTTP/2 over TLS, UDP saved the recipient 18.38 more tokens per trial in the [primary run](experiments/008-peer-work/published/evidence.md) and zero on average in the [repeat](experiments/008-peer-work/replication/evidence.md). In all 19 live pairs where only one message was used, the other sender had already missed the decision before sending. [Check the timing](experiments/008-peer-work/README.md#why-faster-delivery-did-not-settle-the-transport-question)
+**For two LLM agents, UDP delivered faster but its token advantage did not repeat.** Compared with persistent HTTP/2 over TLS, B used 18.38 fewer tokens per trial with UDP in the [primary run](experiments/008-peer-work/published/evidence.md). The paths tied in the [first repeat](experiments/008-peer-work/replication/evidence.md). B used 4.08 more tokens with UDP in the [second repeat](experiments/008-peer-work/replication-2/README.md). In all 31 live pairs where only one message was used, the other sender had already missed the decision before sending. [Check the timing](experiments/008-peer-work/README.md#why-faster-delivery-did-not-settle-the-transport-question)
 
 ## How much work can one agent save another by sharing what it’s learned?
 
-**One LLM agent saved its peer 19.1% of its tokens by sharing a lookup over HTTP/2.** A needed the result anyway. When it arrived before B checked its inbox, the runtime replaced a directory with a short peer record, saving 98 input tokens. Across 48 trials this happened 28 times. B saved 57.17 tokens per trial on average and 59.21 in a local repeat. Both agents answered correctly throughout scoring. Calls and generated tokens stayed the same. B also copied all four deliberately wrong peer values in [calibration](experiments/008-peer-work/calibration/README.md). [Inspect a handoff](experiments/008-peer-work/published/README.md)
+**One LLM agent saved its peer 19.1% of its tokens by sharing a lookup over HTTP/2.** A needed the result anyway. When it arrived before B checked its inbox, the runtime replaced a directory with a short peer record, saving 98 input tokens. Across 48 trials this happened 28 times. B saved 57.17 tokens per trial on average. Two same-host repeats yielded savings of 59.21 and 71.46. Both agents answered correctly throughout scoring. Calls and generated tokens stayed the same. B also copied all four deliberately wrong peer values in [calibration](experiments/008-peer-work/calibration/README.md). [Inspect a handoff](experiments/008-peer-work/published/README.md)
 
 **Sharing the newest known minimum saved 37.3% of the group’s scans without a zero and 57.5% with a zero.** A coordinator relayed discoveries over HTTP/2. Each row totals 20 inputs run three times. All answers matched an exhaustive search.
 
@@ -95,7 +95,7 @@ In a deterministic replay of 32 streams, doubling the number of records a handle
 
 ### 008 · Can a peer save inference work?
 
-[Study design and findings](experiments/008-peer-work/README.md) · [144 live trials](experiments/008-peer-work/published/evidence.md) · [Local repeat](experiments/008-peer-work/replication/evidence.md) · [Verify or repeat](experiments/008-peer-work/README.md#verify-or-repeat)
+[Study design and findings](experiments/008-peer-work/README.md) · [144 live trials](experiments/008-peer-work/published/evidence.md) · [First repeat](experiments/008-peer-work/replication/evidence.md) · [Second repeat](experiments/008-peer-work/replication-2/evidence.md) · [Verify or repeat](experiments/008-peer-work/README.md#verify-or-repeat)
 
 ## What remains open?
 
